@@ -3,567 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WHO 1997 Oral Health Survey Platform (4th Edition)</title>
+  <title>CiviDent Nexus • Universal Public Health Dentistry Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
-      --bg-base: #eef6fa;
       --glass-bg: rgba(255, 255, 255, 0.74);
       --glass-strong: rgba(255, 255, 255, 0.88);
-      --glass-border: rgba(255, 255, 255, 0.92);
-      --glass-stroke: rgba(13, 92, 99, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.94);
       --primary: #0d5c63;
       --primary-2: #14919b;
       --sky: #0284c7;
       --accent: #d97706;
-      --ok: #15803d;
-      --danger: #e11d48;
       --text: #0f2936;
       --muted: #526b7a;
-      --shadow-sm: 0 4px 16px rgba(13, 92, 99, 0.06);
-      --shadow-md: 0 12px 32px rgba(13, 92, 99, 0.09);
-      --shadow-lg: 0 22px 54px rgba(13, 92, 99, 0.15);
-      --radius: 18px;
+      --shadow-sm: 0 6px 20px rgba(13, 92, 99, 0.06);
+      --shadow-md: 0 14px 36px rgba(13, 92, 99, 0.1);
+      --shadow-lg: 0 24px 56px rgba(13, 92, 99, 0.14);
+      --radius: 22px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; }
     html { scroll-behavior: smooth; }
-
     body {
       background:
-        radial-gradient(circle at 12% 14%, rgba(186, 230, 253, 0.65) 0%, transparent 45%),
-        radial-gradient(circle at 88% 18%, rgba(167, 243, 208, 0.55) 0%, transparent 42%),
-        radial-gradient(circle at 52% 92%, rgba(224, 242, 254, 0.7) 0%, transparent 50%),
-        linear-gradient(155deg, #f5fafd 0%, #eaf4f8 50%, #f3f9fb 100%);
+        radial-gradient(circle at 12% 10%, rgba(186, 230, 253, 0.72) 0%, transparent 44%),
+        radial-gradient(circle at 88% 16%, rgba(167, 243, 208, 0.6) 0%, transparent 42%),
+        radial-gradient(circle at 50% 94%, rgba(224, 242, 254, 0.75) 0%, transparent 50%),
+        linear-gradient(155deg, #f6fbfe 0%, #eaf4f8 50%, #f3f9fc 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 92px;
       overflow-x: hidden;
-      position: relative;
     }
 
-    /* Soft Animated Ambient Glass Orbs */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    .ambient-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
     .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(64px);
-      opacity: 0.45;
+      position: absolute; border-radius: 50%; filter: blur(68px); opacity: 0.48;
       animation: floatOrb 18s ease-in-out infinite alternate;
     }
-    .orb-1 { width: 380px; height: 380px; background: #bae6fd; top: -80px; left: -60px; }
-    .orb-2 { width: 340px; height: 340px; background: #a7f3d0; top: 30%; right: -90px; animation-delay: -6s; }
-    .orb-3 { width: 300px; height: 300px; background: #fde68a; bottom: -100px; left: 32%; opacity: 0.28; animation-delay: -11s; }
-
+    .orb-1 { width: 420px; height: 420px; background: #bae6fd; top: -100px; left: -80px; }
+    .orb-2 { width: 360px; height: 360px; background: #a7f3d0; top: 32%; right: -100px; animation-delay: -6s; }
+    .orb-3 { width: 320px; height: 320px; background: #fde68a; bottom: -110px; left: 30%; opacity: 0.3; animation-delay: -11s; }
     @keyframes floatOrb {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      50%  { transform: translate3d(26px, -22px, 0) scale(1.06); }
-      100% { transform: translate3d(-18px, 24px, 0) scale(0.96); }
+      0%   { transform: translate3d(0,0,0) scale(1); }
+      50%  { transform: translate3d(28px,-24px,0) scale(1.07); }
+      100% { transform: translate3d(-18px,22px,0) scale(0.95); }
     }
 
-    /* ================= EXAMINER PIN LOCK OVERLAY ================= */
-    .lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.72), transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(153, 246, 228, 0.65), transparent 50%),
-        rgba(240, 249, 252, 0.72);
-      backdrop-filter: blur(26px) saturate(160%);
-      -webkit-backdrop-filter: blur(26px) saturate(160%);
-      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease), visibility 0.45s;
-    }
-    .lock-screen.unlocked {
-      opacity: 0;
-      transform: scale(1.04);
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .lock-card {
-      width: 100%;
-      max-width: 390px;
-      background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      border-radius: 26px;
-      padding: 28px 24px 24px;
-      text-align: center;
-      animation: modalPop 0.5s var(--ease);
-    }
-    .lock-card.shake { animation: shakeX 0.42s ease; }
-
-    @keyframes modalPop {
-      from { opacity: 0; transform: translateY(18px) scale(0.96); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-10px); }
-      40% { transform: translateX(10px); }
-      60% { transform: translateX(-7px); }
-      80% { transform: translateX(7px); }
-    }
-
-    .lock-icon-wrap {
-      width: 62px; height: 62px; margin: 0 auto 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      display: flex; align-items: center; justify-content: center;
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(13, 92, 99, 0.25);
-    }
-    .lock-card h2 { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
-    .lock-card .lock-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
-
-    .pin-dots {
-      display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; min-height: 20px; align-items: center;
-    }
-    .pin-dot {
-      width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid rgba(13, 92, 99, 0.28);
-      background: rgba(255, 255, 255, 0.7);
-      transition: all 0.2s var(--ease);
-    }
-    .pin-dot.filled {
-      background: var(--primary);
-      border-color: var(--primary);
-      transform: scale(1.18);
-      box-shadow: 0 0 0 4px rgba(20, 145, 155, 0.18);
-    }
-    .pin-input-row {
-      position: relative; margin-bottom: 10px;
-    }
-    .pin-input {
-      width: 100%; padding: 11px 42px 11px 14px; text-align: center;
-      font-size: 1.05rem; letter-spacing: 6px; font-weight: 700;
-      border-radius: 14px; border: 1.5px solid rgba(13, 92, 99, 0.18);
-      background: rgba(255, 255, 255, 0.88); color: var(--primary);
-      transition: all 0.2s var(--ease);
-    }
-    .pin-input:focus {
-      outline: none; border-color: var(--primary-2);
-      box-shadow: 0 0 0 4px rgba(20, 145, 155, 0.14);
-    }
-    .pin-toggle-btn {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      border: none; background: transparent; color: var(--muted); cursor: pointer;
-      padding: 4px; border-radius: 8px; display: flex; align-items: center;
-    }
-    .pin-toggle-btn:hover { color: var(--primary); background: rgba(13, 92, 99, 0.08); }
-    .pin-error {
-      min-height: 20px; font-size: 0.78rem; font-weight: 700; color: var(--danger); margin-bottom: 10px;
-    }
-
-    .keypad {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px;
-    }
-    .key-btn {
-      height: 48px; border-radius: 14px;
-      border: 1px solid rgba(13, 92, 99, 0.11);
-      background: rgba(255, 255, 255, 0.82);
-      color: var(--text); font-size: 1.08rem; font-weight: 700;
-      cursor: pointer; transition: all 0.16s var(--ease);
-      box-shadow: 0 2px 6px rgba(13, 92, 99, 0.04);
-    }
-    .key-btn:hover {
-      background: #fff; border-color: rgba(20, 145, 155, 0.35);
-      transform: translateY(-1px); box-shadow: 0 6px 14px rgba(13, 92, 99, 0.09);
-    }
-    .key-btn:active { transform: scale(0.95); }
-    .key-btn.key-fn { font-size: 0.82rem; color: var(--muted); background: rgba(238, 246, 250, 0.9); }
-
-    .lock-status-bar {
-      margin-top: 12px; font-size: 0.74rem; color: var(--muted);
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-
-    /* ================= HEADER (LIGHT FROSTED GLASS) ================= */
+    /* Header */
     header {
       position: sticky; top: 0; z-index: 120;
       background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border-bottom: 1px solid rgba(13, 92, 99, 0.1);
+      border-bottom: 1px solid rgba(13, 92, 99, 0.09);
       box-shadow: 0 4px 20px rgba(13, 92, 99, 0.05);
-      padding: 10px 18px;
+      padding: 12px 18px;
     }
-    .header-top {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; max-width: 1340px; margin: 0 auto;
+    .nav-inner {
+      max-width: 1260px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
-    .brand-logo {
-      width: 40px; height: 40px; border-radius: 13px;
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px;
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
       color: #fff; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 0.88rem; letter-spacing: 0.5px;
-      box-shadow: 0 6px 16px rgba(13, 92, 99, 0.22);
-      flex-shrink: 0;
+      font-weight: 800; font-size: 0.94rem; letter-spacing: 0.4px;
+      box-shadow: 0 8px 18px rgba(13, 92, 99, 0.24);
     }
-    .brand h1 { font-size: 1.02rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-    .brand span { font-size: 0.74rem; color: var(--muted); font-weight: 500; display: block; }
+    .brand-text h1 { font-size: 1.08rem; font-weight: 800; color: var(--primary); line-height: 1.15; }
+    .brand-text span { font-size: 0.73rem; color: var(--muted); font-weight: 600; display: block; }
 
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.72);
-      color: var(--text);
-      border: 1px solid rgba(13, 92, 99, 0.12);
-      padding: 7px 14px; border-radius: 999px; cursor: pointer;
-      font-size: 0.82rem; font-weight: 700;
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-link {
+      text-decoration: none; font-size: 0.83rem; font-weight: 700; color: var(--text);
+      padding: 8px 15px; border-radius: 999px; border: 1px solid transparent;
       transition: all 0.22s var(--ease);
-      display: inline-flex; align-items: center; gap: 6px;
     }
-    .tab-btn:hover {
-      background: #fff; border-color: var(--primary-2); color: var(--primary);
-      transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13, 92, 99, 0.09);
-    }
-    .tab-btn.active {
+    .nav-link:hover { background: rgba(255,255,255,0.9); color: var(--primary); border-color: rgba(13,92,99,0.14); transform: translateY(-1px); }
+    .nav-link.active {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #fff; border-color: transparent;
-      box-shadow: 0 6px 16px rgba(13, 92, 99, 0.24);
+      color: #fff; box-shadow: 0 6px 16px rgba(13, 92, 99, 0.22);
     }
-    .tab-btn.icon-pill { padding: 7px 11px; }
-
-    /* ================= MAIN CONTAINER & GLASS BAR ================= */
-    .container { max-width: 1340px; margin: 16px auto; padding: 0 14px; }
-
-    .glass-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      border-radius: var(--radius);
-    }
-
-    .survey-bar {
-      padding: 12px 16px; margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    }
-    .survey-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .status-pill {
       display: inline-flex; align-items: center; gap: 7px;
-      font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 999px;
-      background: rgba(254, 243, 199, 0.85); color: #92400e;
-      border: 1px solid rgba(217, 119, 6, 0.25);
-      transition: all 0.25s var(--ease);
+      font-size: 0.74rem; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+      background: rgba(254, 243, 199, 0.88); color: #92400e;
+      border: 1px solid rgba(217, 119, 6, 0.22);
     }
-    .status-pill.online {
-      background: rgba(220, 252, 231, 0.85); color: #166534;
-      border-color: rgba(22, 163, 74, 0.25);
-    }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #d97706;
-      display: inline-block; position: relative;
-    }
+    .status-pill.online { background: rgba(220, 252, 231, 0.88); color: #166534; border-color: rgba(22, 163, 74, 0.22); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #d97706; position: relative; display: inline-block; }
     .status-pill.online .pulse-dot { background: #16a34a; }
     .status-pill.online .pulse-dot::after {
       content: ""; position: absolute; inset: -4px; border-radius: 50%;
       border: 2px solid #16a34a; animation: pulseRing 1.8s infinite ease-out;
     }
-    @keyframes pulseRing {
-      0%   { transform: scale(0.6); opacity: 0.9; }
-      100% { transform: scale(1.8); opacity: 0; }
+    @keyframes pulseRing { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.9); opacity: 0; } }
+
+    /* Layout & Glass */
+    .container { max-width: 1260px; margin: 24px auto 48px; padding: 0 16px; }
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius);
     }
 
-    .server-drawer {
-      display: none; margin-bottom: 14px; padding: 12px 16px;
-      animation: slideDown 0.25s var(--ease);
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 20px; align-items: stretch;
+      margin-bottom: 22px;
+      animation: fadeUp 0.6s var(--ease);
     }
-    .server-drawer.open { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-8px); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= LIVE CLINICAL KPI STRIP ================= */
-    .live-strip {
-      position: sticky; top: 66px; z-index: 90;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px;
-      padding: 10px 14px; margin-bottom: 12px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      box-shadow: 0 10px 28px rgba(13, 92, 99, 0.08);
-      border-radius: var(--radius);
+    .hero-main { padding: 34px 30px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+      background: rgba(20, 145, 155, 0.12); color: var(--primary);
+      border: 1px solid rgba(20, 145, 155, 0.22);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.75rem; font-weight: 800;
+      letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 16px;
     }
-    .live-kpi {
-      text-align: center; padding: 4px 8px; border-radius: 12px;
-      transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+    .hero-main h2 {
+      font-size: clamp(1.8rem, 3.4vw, 2.75rem); font-weight: 800; line-height: 1.13;
+      color: var(--text); letter-spacing: -0.6px; margin-bottom: 14px;
     }
-    .live-kpi.bump { background: rgba(20, 145, 155, 0.12); transform: scale(1.03); }
-    .live-kpi small {
-      display: block; font-size: 0.68rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
+    .hero-main h2 .grad {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 55%, var(--sky) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .live-kpi strong { font-size: 1.08rem; font-weight: 800; color: var(--primary); }
+    .hero-main p {
+      font-size: 0.96rem; color: var(--muted); line-height: 1.65; max-width: 600px; margin-bottom: 24px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-    /* Quick Jump Pills */
-    .jump-bar {
-      display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 12px;
-      scrollbar-width: none;
-    }
-    .jump-bar::-webkit-scrollbar { display: none; }
-    .jump-pill {
-      white-space: nowrap; text-decoration: none;
-      font-size: 0.76rem; font-weight: 700; color: var(--primary);
-      background: rgba(255, 255, 255, 0.76);
-      border: 1px solid rgba(13, 92, 99, 0.13);
-      padding: 6px 12px; border-radius: 999px;
-      transition: all 0.2s var(--ease);
-    }
-    .jump-pill:hover {
-      background: var(--primary); color: #fff; transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(13, 92, 99, 0.18);
-    }
-
-    /* ================= CARDS & FORMS ================= */
-    .card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-      border-radius: var(--radius);
-      padding: 18px; margin-bottom: 16px;
-      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-      scroll-margin-top: 148px;
-    }
-    .card:hover {
-      box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-    .card-header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      border-bottom: 1px solid rgba(13, 92, 99, 0.1);
-      padding-bottom: 10px; margin-bottom: 14px;
-    }
-    .card-header h2 { font-size: 0.98rem; font-weight: 800; color: var(--primary); }
-    .box-badge {
-      background: linear-gradient(135deg, rgba(13, 92, 99, 0.1) 0%, rgba(20, 145, 155, 0.14) 100%);
-      color: var(--primary); font-size: 0.72rem; font-weight: 800;
-      padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(13, 92, 99, 0.12);
-    }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-    .grid-compact { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
-    .field label {
-      display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 5px;
-    }
-    .field label .bnum { color: var(--accent); margin-right: 4px; font-weight: 800; }
-    .field input, .field select, .field textarea, .clean-input {
-      width: 100%; padding: 9px 11px;
-      border: 1px solid rgba(13, 92, 99, 0.16);
-      border-radius: 11px; font-size: 0.86rem; font-weight: 500;
-      background: rgba(255, 255, 255, 0.88); color: var(--text);
-      transition: all 0.2s var(--ease);
-    }
-    .field input:hover, .field select:hover, .field textarea:hover {
-      border-color: rgba(20, 145, 155, 0.4); background: #fff;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus, .clean-input:focus {
-      outline: none; border-color: var(--primary-2); background: #fff;
-      box-shadow: 0 0 0 3.5px rgba(20, 145, 155, 0.14);
-    }
-
-    /* ================= ODONTOGRAM (BOXES 66-161) ================= */
-    .arch-wrapper {
-      overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
-      border-radius: 14px;
-    }
-    .arch-table {
-      width: 100%; border-collapse: separate; border-spacing: 0;
-      min-width: 920px; text-align: center;
-      background: rgba(255, 255, 255, 0.75);
-      border-radius: 14px; overflow: hidden;
-      border: 1px solid rgba(13, 92, 99, 0.14);
-    }
-    .arch-table th, .arch-table td {
-      border-right: 1px solid rgba(13, 92, 99, 0.1);
-      border-bottom: 1px solid rgba(13, 92, 99, 0.1);
-      padding: 5px 3px;
-    }
-    .arch-table th {
-      background: linear-gradient(180deg, #0d5c63 0%, #116f78 100%);
-      color: #fff; font-size: 0.76rem; font-weight: 700;
-    }
-    .arch-table th.primary-label {
-      background: rgba(20, 145, 155, 0.14); color: var(--primary);
-      font-size: 0.7rem; font-weight: 700;
-    }
-    .arch-table td.row-lbl {
-      background: rgba(238, 246, 250, 0.9); font-weight: 800; font-size: 0.73rem;
-      color: var(--primary); text-align: left; padding-left: 10px;
-      white-space: nowrap; width: 122px;
-    }
-    .tooth-input {
-      width: 39px; height: 34px; text-align: center; font-weight: 800; font-size: 0.9rem;
-      border: 1.5px solid rgba(13, 92, 99, 0.18); border-radius: 9px;
-      text-transform: uppercase; background: #fff; color: var(--text);
-      transition: all 0.18s var(--ease);
-    }
-    .tooth-input:focus {
-      outline: none; transform: scale(1.1); border-color: var(--primary-2);
-      box-shadow: 0 4px 14px rgba(20, 145, 155, 0.25); z-index: 2; position: relative;
-    }
-    .tooth-input.decayed { background: #fff1f2; border-color: #fb7185; color: #be123c; }
-    .tooth-input.filled  { background: #f0f9ff; border-color: #38bdf8; color: #0369a1; }
-    .tooth-input.missing { background: #f1f5f9; border-color: #94a3b8; color: #475569; }
-    .tooth-input.tx-need { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
-    .box-mini { display: block; font-size: 0.62rem; color: #7c93a1; margin-top: 2px; font-weight: 600; }
-    .midline-sep { border-right: 3px solid var(--accent) !important; }
-
-    /* ================= BUTTONS ================= */
     .btn {
-      border: none; border-radius: 11px; padding: 9px 16px;
-      font-size: 0.83rem; font-weight: 700; cursor: pointer;
-      transition: all 0.2s var(--ease);
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; border: none; border-radius: 13px; padding: 11px 20px;
+      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.24s var(--ease);
     }
     .btn:active { transform: scale(0.97); }
     .btn-primary {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #fff; box-shadow: 0 6px 16px rgba(13, 92, 99, 0.22);
+      color: #fff; box-shadow: 0 8px 20px rgba(13, 92, 99, 0.25);
     }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(13, 92, 99, 0.28); }
-    .btn-accent {
-      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-      color: #fff; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.24);
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(13, 92, 99, 0.3); }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.85); color: var(--primary);
+      border: 1px solid rgba(13, 92, 99, 0.18);
     }
-    .btn-accent:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(217, 119, 6, 0.3); }
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.82); color: var(--primary);
-      border: 1px solid rgba(13, 92, 99, 0.22);
-    }
-    .btn-outline:hover { background: #fff; border-color: var(--primary-2); transform: translateY(-1px); }
-    .btn-danger {
-      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); color: #fff;
-    }
-    .btn-danger:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(225, 29, 72, 0.25); }
-    .btn-sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 9px; }
-    .btn-block { width: 100%; padding: 12px 16px; font-size: 0.9rem; border-radius: 14px; }
+    .btn-glass:hover { background: #fff; border-color: var(--primary-2); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
 
-    /* ================= TABLES & ANALYTICS ================= */
-    .table-wrap { overflow-x: auto; border-radius: 12px; }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    table.data-table th {
-      background: rgba(13, 92, 99, 0.08); color: var(--primary); font-weight: 800;
-      padding: 11px 10px; text-align: left; border-bottom: 1.5px solid rgba(13, 92, 99, 0.14);
+    /* Countdown Spotlight Card */
+    .countdown-card {
+      padding: 26px 24px; display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(155deg, rgba(255,255,255,0.88) 0%, rgba(232,247,250,0.8) 100%);
+      position: relative; overflow: hidden;
     }
-    table.data-table td {
-      padding: 10px; border-bottom: 1px solid rgba(13, 92, 99, 0.08);
-      transition: background 0.15s;
+    .countdown-badge {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      background: rgba(217, 119, 6, 0.13); color: #b45309;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
     }
-    table.data-table tr:hover td { background: rgba(255, 255, 255, 0.75); }
+    .countdown-days {
+      display: flex; align-items: baseline; gap: 10px; margin: 14px 0 8px;
+    }
+    .countdown-days .big-num {
+      font-size: 3.1rem; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .countdown-days .unit { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+    .countdown-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .countdown-date { font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .countdown-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi-card {
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-left: 4px solid var(--primary-2);
-      border-radius: 15px; padding: 15px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+    /* Live Metrics Strip */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+      margin-bottom: 28px;
     }
-    .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-    .kpi-card.accent { border-left-color: var(--accent); }
-    .kpi-card small { color: var(--muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
-    .kpi-card h3 { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
-    .kpi-card p { font-size: 0.76rem; color: var(--muted); }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .metric-card {
+      padding: 18px 20px; display: flex; align-items: center; gap: 14px;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .metric-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .metric-icon {
+      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(13,92,99,0.12), rgba(20,145,155,0.18));
+      color: var(--primary); display: flex; align-items: center; justify-content: center;
+    }
+    .metric-card small { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .metric-card strong { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
 
-    /* ================= MODALS ================= */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(15, 41, 54, 0.36);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      z-index: 260; align-items: center; justify-content: center; padding: 16px;
+    /* Section Headings */
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px;
+      margin-bottom: 16px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.98);
-      border-radius: 22px; max-width: 780px; width: 100%; max-height: 86vh;
-      overflow-y: auto; padding: 22px;
-      box-shadow: var(--shadow-lg);
-      animation: modalPop 0.28s var(--ease);
-    }
-    .modal.modal-sm { max-width: 420px; }
-    .modal h3 { color: var(--primary); margin-bottom: 10px; font-weight: 800; }
-    .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 0.8rem; }
-    .ref-box {
-      background: rgba(238, 246, 250, 0.75); padding: 12px; border-radius: 13px;
-      border: 1px solid rgba(13, 92, 99, 0.11); line-height: 1.55;
-    }
-    .ref-box h4 { color: var(--accent); margin-bottom: 6px; font-size: 0.84rem; font-weight: 800; }
+    .section-head h3 { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .section-head p { font-size: 0.84rem; color: var(--muted); }
 
-    /* ================= STICKY BOTTOM ACTION BAR ================= */
-    .bottom-bar {
-      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 28px); max-width: 1312px; z-index: 100;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      box-shadow: 0 12px 34px rgba(13, 92, 99, 0.14);
-      border-radius: 18px; padding: 10px 16px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    /* Module Cards */
+    .modules-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px;
+      margin-bottom: 30px;
+    }
+    .module-card {
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      text-decoration: none; color: inherit; position: relative; overflow: hidden;
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s;
+    }
+    .module-card:hover {
+      transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: rgba(20, 145, 155, 0.35);
+    }
+    .module-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .module-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 22px rgba(13, 92, 99, 0.22);
+    }
+    .module-icon.amber { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); box-shadow: 0 10px 22px rgba(217,119,6,0.24); }
+    .module-icon.sky   { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%); box-shadow: 0 10px 22px rgba(2,132,199,0.24); }
+    .pill-tag {
+      font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(13, 92, 99, 0.1); color: var(--primary);
+    }
+    .pill-tag.live { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+    .module-card h4 { font-size: 1.12rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .module-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+    .feature-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .feature-list li {
+      font-size: 0.72rem; font-weight: 700; color: var(--primary);
+      background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(13, 92, 99, 0.12);
+      padding: 4px 9px; border-radius: 8px;
+    }
+    .module-cta {
+      font-size: 0.84rem; font-weight: 800; color: var(--primary-2);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .module-card:hover .module-cta { gap: 10px; color: var(--primary); }
+
+    /* Upcoming Strip & Roadmap */
+    .upcoming-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px;
+      margin-bottom: 30px;
+    }
+    .obs-mini {
+      padding: 18px; display: flex; gap: 14px; align-items: flex-start;
+      transition: transform 0.22s var(--ease);
+    }
+    .obs-mini:hover { transform: translateY(-3px); }
+    .date-chip {
+      min-width: 54px; text-align: center; padding: 8px 6px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: #fff; font-weight: 800; box-shadow: 0 6px 14px rgba(13,92,99,0.2);
+    }
+    .date-chip .m { font-size: 0.68rem; text-transform: uppercase; opacity: 0.88; display: block; }
+    .date-chip .d { font-size: 1.25rem; line-height: 1.1; }
+    .obs-mini h5 { font-size: 0.92rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .obs-mini p { font-size: 0.78rem; color: var(--muted); line-height: 1.48; }
+
+    .roadmap-bar {
+      padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    }
+    .roadmap-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .road-chip {
+      font-size: 0.76rem; font-weight: 700; color: var(--muted);
+      background: rgba(255,255,255,0.75); border: 1px dashed rgba(13,92,99,0.24);
+      padding: 6px 12px; border-radius: 999px;
     }
 
-    /* ================= VIEW TRANSITIONS & TOAST ================= */
-    .view-section { display: none; }
-    .view-section.active {
-      display: block;
-      animation: viewEnter 0.34s var(--ease);
-    }
-    @keyframes viewEnter {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
+    footer {
+      text-align: center; padding: 22px 16px 34px; font-size: 0.78rem; color: var(--muted);
     }
 
-    .toast {
-      position: fixed; bottom: 84px; right: 20px; z-index: 320;
-      background: rgba(13, 92, 99, 0.94); backdrop-filter: blur(12px);
-      color: #fff; padding: 11px 18px; border-radius: 14px;
-      font-size: 0.84rem; font-weight: 700;
-      box-shadow: 0 12px 28px rgba(13, 92, 99, 0.28);
-      opacity: 0; transform: translateY(12px); pointer-events: none;
-      transition: all 0.28s var(--ease);
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 640px) {
-      .brand h1 { font-size: 0.95rem; }
-      .live-strip { top: 106px; grid-template-columns: repeat(3, 1fr); }
-      .bottom-bar { bottom: 8px; padding: 9px 12px; }
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-main { padding: 26px 20px; }
     }
   </style>
 </head>
@@ -575,1636 +303,302 @@
   <div class="orb orb-3"></div>
 </div>
 
-<!-- ================= EXAMINER PIN LOCK OVERLAY ================= -->
-<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-  <div class="lock-card" id="lockCard">
-    <div class="lock-icon-wrap">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="11" width="18" height="11" rx="3"></rect>
-        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-      </svg>
-    </div>
-    <h2 id="lockTitle">Examiner Access Required</h2>
-    <p class="lock-sub">Enter your 4–6 digit Examiner PIN to access WHO 1997 Oral Health Survey patient records.</p>
-
-    <div class="pin-dots" id="pinDots">
-      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
-    </div>
-
-    <div class="pin-input-row">
-      <input id="pinField" class="pin-input" type="password" inputmode="numeric" maxlength="6"
-             autocomplete="off" placeholder="••••" aria-label="Examiner PIN"
-             oninput="onPinFieldInput()" onkeydown="if(event.key==='Enter') verifyPinUnlock()" />
-      <button type="button" class="pin-toggle-btn" onclick="togglePinVisibility()" title="Show or hide PIN" aria-label="Toggle PIN visibility">
-        <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-      </button>
-    </div>
-
-    <div class="pin-error" id="pinError"></div>
-
-    <div class="keypad">
-      <button type="button" class="key-btn" onclick="padPress('1')">1</button>
-      <button type="button" class="key-btn" onclick="padPress('2')">2</button>
-      <button type="button" class="key-btn" onclick="padPress('3')">3</button>
-      <button type="button" class="key-btn" onclick="padPress('4')">4</button>
-      <button type="button" class="key-btn" onclick="padPress('5')">5</button>
-      <button type="button" class="key-btn" onclick="padPress('6')">6</button>
-      <button type="button" class="key-btn" onclick="padPress('7')">7</button>
-      <button type="button" class="key-btn" onclick="padPress('8')">8</button>
-      <button type="button" class="key-btn" onclick="padPress('9')">9</button>
-      <button type="button" class="key-btn key-fn" onclick="padClear()">Clear</button>
-      <button type="button" class="key-btn" onclick="padPress('0')">0</button>
-      <button type="button" class="key-btn key-fn" onclick="padBack()">⌫</button>
-    </div>
-
-    <button type="button" class="btn btn-primary btn-block" id="unlockBtn" onclick="verifyPinUnlock()">Unlock Clinical Workspace</button>
-
-    <div class="lock-status-bar">
-      <span class="pulse-dot" id="lockDot" style="background:#0284c7;"></span>
-      <span id="lockServerHint">Connecting to DoctorPHD server…</span>
-    </div>
-  </div>
-</div>
-
-<!-- ================= HEADER ================= -->
 <header>
-  <div class="header-top">
-    <div class="brand">
-      <div class="brand-logo">WHO</div>
-      <div>
-        <h1>WHO Oral Health Survey 1997</h1>
-        <span>Public Health Dentistry • 4th Edition Clinical Assessment</span>
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">CN</div>
+      <div class="brand-text">
+        <h1>CiviDent Nexus</h1>
+        <span>Public Health Dentistry Ecosystem</span>
       </div>
-    </div>
-    <nav class="nav-tabs">
-      <button class="tab-btn active" onclick="switchView('formView', this)">1. Form</button>
-      <button class="tab-btn" onclick="switchView('recordsView', this)">2. Patients (<span id="navCount">0</span>)</button>
-      <button class="tab-btn" onclick="switchView('analyticsView', this)">3. Analytics</button>
-      <button class="tab-btn" onclick="openRefModal()">Codes</button>
-      <button class="tab-btn icon-pill" onclick="openPinSettingsModal()" title="Change Examiner PIN">PIN</button>
-      <button class="tab-btn icon-pill" onclick="lockWorkspace()" title="Lock Examiner Session">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        Lock
-      </button>
+    </a>
+    <nav class="nav-links">
+      <a class="nav-link active" href="index.html">Home Hub</a>
+      <a class="nav-link" href="survey.html">WHO 1997 Survey</a>
+      <a class="nav-link" href="events.html">PHD Events</a>
+      <a class="nav-link" href="alumni.html">Alumni Network</a>
+      <span id="connStatus" class="status-pill"><span class="pulse-dot"></span><span id="connText">Syncing…</span></span>
     </nav>
   </div>
 </header>
 
-<div class="container">
-  <!-- Survey & Connection Bar -->
-  <div class="glass-panel survey-bar">
-    <div class="survey-controls">
-      <label style="font-size:0.78rem;font-weight:800;color:var(--primary);">Active Survey:</label>
-      <select id="activeSurveySelect" class="clean-input" onchange="onSurveyChange()" style="width:auto;min-width:210px;padding:7px 11px;font-weight:700;"></select>
-      <button class="btn btn-outline btn-sm" onclick="createNewSurvey()">+ New Survey</button>
-    </div>
-    <div class="survey-controls">
-      <button class="btn btn-accent btn-sm" id="syncBtn" onclick="syncLocalToServer()" style="display:none;">
-        Sync Offline (<span id="offlineCount">0</span>)
-      </button>
-      <span id="connStatus" class="status-pill"><span class="pulse-dot"></span><span id="connText">Connecting…</span></span>
-      <button class="btn btn-outline btn-sm" onclick="toggleServerDrawer()">Server</button>
-    </div>
-  </div>
-
-  <!-- Collapsible Server Settings Drawer (Pre-configured to DoctorPHD) -->
-  <div class="glass-panel server-drawer" id="serverDrawer">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;">
-      <label style="font-size:0.78rem;font-weight:700;color:var(--primary);">Backend API URL:</label>
-      <input id="apiUrlInput" class="clean-input" type="text" style="max-width:340px;padding:7px 10px;font-size:0.82rem;" />
-      <button class="btn btn-primary btn-sm" onclick="connectBackend(false)">Reconnect</button>
-      <button class="btn btn-outline btn-sm" onclick="resetDefaultApi()">Reset Default</button>
-    </div>
-    <span style="font-size:0.74rem;color:var(--muted);">Pre-linked to <b>DoctorPHD.pythonanywhere.com</b> with automatic offline fallback.</span>
-  </div>
-
-  <!-- ================= VIEW 1: EXACT WHO 1997 FORM ================= -->
-  <section id="formView" class="view-section active">
-
-    <!-- Live Clinical KPI Strip -->
-    <div class="live-strip">
-      <div class="live-kpi" id="kpiWrapId"><small>Patient ID</small><strong id="kpiId">0001</strong></div>
-      <div class="live-kpi" id="kpiWrapDmft"><small>Perm. DMFT</small><strong id="kpiDmft">0 (0-0-0)</strong></div>
-      <div class="live-kpi" id="kpiWrapDmftP"><small>Prim. dmft</small><strong id="kpiDmftP">0</strong></div>
-      <div class="live-kpi" id="kpiWrapCpi"><small>Max CPI / LOA</small><strong id="kpiCpi">0 / 0</strong></div>
-      <div class="live-kpi" id="kpiWrapFluor"><small>Fluorosis [53]</small><strong id="kpiFluor">0</strong></div>
-      <div class="live-kpi" id="kpiWrapDai"><small>DAI Score</small><strong id="kpiDai">13 (Normal)</strong></div>
+<main class="container">
+  <!-- HERO + LIVE COUNTDOWN -->
+  <section class="hero">
+    <div class="glass hero-main">
+      <div class="eyebrow">Universal Public Health Dentistry Platform</div>
+      <h2>One Digital Nexus for <span class="grad">Community Oral Health</span>, Surveys &amp; Alumni</h2>
+      <p>
+        Built specifically for Public Health Dentists, postgraduate residents, and outreach teams. Conduct paperless
+        <b>WHO 1997 (4th Ed.)</b> epidemiological surveys, celebrate year-wide Public Health Dentistry observances,
+        and stay connected across batches through a unified Alumni Network.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="survey.html">Launch WHO 1997 Survey &rarr;</a>
+        <a class="btn btn-glass" href="events.html">PHD Calendar &amp; Events</a>
+        <a class="btn btn-glass" href="alumni.html">Alumni Directory</a>
+      </div>
     </div>
 
-    <!-- Smooth Quick-Jump Section Pills -->
-    <div class="jump-bar">
-      <a class="jump-pill" href="#sec1">1. General [1–31]</a>
-      <a class="jump-pill" href="#sec2">2. TMJ &amp; Mucosa [32–42]</a>
-      <a class="jump-pill" href="#sec3">3. DDE &amp; Fluorosis [43–53]</a>
-      <a class="jump-pill" href="#sec4">4. CPI &amp; LOA [54–65]</a>
-      <a class="jump-pill" href="#sec5">5. Dentition Grid [66–161]</a>
-      <a class="jump-pill" href="#sec6">6. Prosthetics [162–165]</a>
-      <a class="jump-pill" href="#sec7">7. DAI [166–176]</a>
-      <a class="jump-pill" href="#sec8">8. Referral [177–180]</a>
-    </div>
-
-    <form id="who1997Form" onsubmit="event.preventDefault(); savePatient(true);">
-      <input type="hidden" id="editingRecordId" value="" />
-
-      <!-- SECTION 1: Boxes 1-31 -->
-      <div class="card" id="sec1">
-        <div class="card-header">
-          <h2>1. Survey Identification &amp; General Information</h2>
-          <span class="box-badge">Boxes 1 – 31</span>
+    <div class="glass countdown-card">
+      <div>
+        <span class="countdown-badge" id="nextObsBadge">Upcoming Observance</span>
+        <div class="countdown-days">
+          <span class="big-num" id="nextObsDays">--</span>
+          <span class="unit" id="nextObsUnit">days left</span>
         </div>
-        <div class="grid">
-          <div class="field"><label><span class="bnum">[1-4]</span>Country (WHO Code)</label><input id="country_code" maxlength="4" value="0356" /></div>
-          <div class="field"><label><span class="bnum">[5-10]</span>Examination Date</label><input id="exam_date" type="date" /></div>
-          <div class="field"><label><span class="bnum">[11-14]</span>Identification No.</label><input id="patient_id" maxlength="4" value="0001" oninput="updateLiveIndices()" required /></div>
-          <div class="field"><label><span class="bnum">[15]</span>Examiner Code</label><input id="box_15" maxlength="1" value="1" /></div>
-          <div class="field">
-            <label><span class="bnum">[16]</span>Original / Duplicate</label>
-            <select id="box_16">
-              <option value="0">0 - Original Exam</option>
-              <option value="1">1 - Duplicate (Calibration)</option>
-            </select>
-          </div>
-          <div class="field"><label>Name (Block Letters)</label><input id="patient_name" placeholder="Optional per ethics" style="text-transform:uppercase;" /></div>
-          <div class="field"><label><span class="bnum">[17-20]</span>DOB (YYMM)</label><input id="dob" maxlength="4" placeholder="e.g. 1405" /></div>
-          <div class="field"><label><span class="bnum">[21-22]</span>Age in Years</label><input id="age" type="number" min="0" max="99" value="12" oninput="updateLiveIndices()" required /></div>
-          <div class="field">
-            <label><span class="bnum">[23]</span>Sex</label>
-            <select id="box_23"><option value="1">1 - Male</option><option value="2">2 - Female</option></select>
-          </div>
-          <div class="field"><label><span class="bnum">[24]</span>Ethnic Group (0-8, 9=NR)</label><input id="box_24" maxlength="1" value="9" /></div>
-          <div class="field"><label><span class="bnum">[25]</span>Occupation (0-8, 9=NR)</label><input id="box_25" maxlength="1" value="9" /></div>
-          <div class="field"><label><span class="bnum">[26-27]</span>Geographic Loc (00-99)</label><input id="geo_location" maxlength="2" value="01" /></div>
-          <div class="field">
-            <label><span class="bnum">[28]</span>Location Type</label>
-            <select id="box_28">
-              <option value="1">1 - Urban</option>
-              <option value="2">2 - Peri-urban</option>
-              <option value="3">3 - Rural</option>
-              <option value="9">9 - Not recorded</option>
-            </select>
-          </div>
-          <div class="field"><label><span class="bnum">[29]</span>Other Data 1</label><input id="box_29" maxlength="1" value="0" /></div>
-          <div class="field"><label><span class="bnum">[30]</span>Other Data 2</label><input id="box_30" maxlength="1" value="0" /></div>
-          <div class="field">
-            <label><span class="bnum">[31]</span>Contraindication</label>
-            <select id="box_31"><option value="0">0 - No contraindication</option><option value="1">1 - Contraindication</option></select>
-          </div>
-        </div>
+        <div class="countdown-title" id="nextObsTitle">Loading PHD Calendar…</div>
+        <div class="countdown-date" id="nextObsDate"></div>
+        <p class="countdown-desc" id="nextObsDesc"></p>
       </div>
-
-      <!-- SECTION 2: Boxes 32-42 -->
-      <div class="card" id="sec2">
-        <div class="card-header">
-          <h2>2. Extra-oral Examination, TMJ &amp; Oral Mucosa</h2>
-          <span class="box-badge">Boxes 32 – 42</span>
-        </div>
-        <div class="grid">
-          <div class="field" style="grid-column: span 2;">
-            <label><span class="bnum">[32]</span>Extra-oral Appearance</label>
-            <select id="box_32">
-              <option value="0">0 - Normal extra-oral appearance</option>
-              <option value="1">1 - Ulceration/sores/erosions/fissures (head, neck, limbs)</option>
-              <option value="2">2 - Ulceration/sores/erosions/fissures (nose, cheeks, chin)</option>
-              <option value="3">3 - Ulceration/sores/erosions/fissures (commissures)</option>
-              <option value="4">4 - Ulceration/sores/erosions/fissures (vermilion border)</option>
-              <option value="5">5 - Cancrum oris (Noma)</option>
-              <option value="6">6 - Abnormalities of upper/lower lips (e.g. clefts)</option>
-              <option value="7">7 - Enlarged lymph nodes (head, neck)</option>
-              <option value="8">8 - Other swellings of face and jaws</option>
-              <option value="9">9 - Not recorded</option>
-            </select>
-          </div>
-          <div class="field"><label><span class="bnum">[33]</span>TMJ Symptoms</label><select id="box_33" class="yn9"></select></div>
-          <div class="field"><label><span class="bnum">[34]</span>TMJ Sign: Clicking</label><select id="box_34" class="yn9"></select></div>
-          <div class="field"><label><span class="bnum">[35]</span>TMJ Sign: Tenderness</label><select id="box_35" class="yn9"></select></div>
-          <div class="field"><label><span class="bnum">[36]</span>TMJ Sign: Mobility (&lt;30mm)</label><select id="box_36" class="yn9"></select></div>
-        </div>
-        <hr style="border:none;border-top:1px dashed rgba(13,92,99,0.16);margin:14px 0;" />
-        <div class="grid">
-          <div class="field"><label><span class="bnum">[37]</span>Oral Mucosa Cond. 1</label><select id="box_37" class="mucosa-cond"></select></div>
-          <div class="field"><label><span class="bnum">[40]</span>Location 1 (for 37)</label><select id="box_40" class="mucosa-loc"></select></div>
-          <div class="field"><label><span class="bnum">[38]</span>Oral Mucosa Cond. 2</label><select id="box_38" class="mucosa-cond"></select></div>
-          <div class="field"><label><span class="bnum">[41]</span>Location 2 (for 38)</label><select id="box_41" class="mucosa-loc"></select></div>
-          <div class="field"><label><span class="bnum">[39]</span>Oral Mucosa Cond. 3</label><select id="box_39" class="mucosa-cond"></select></div>
-          <div class="field"><label><span class="bnum">[42]</span>Location 3 (for 39)</label><select id="box_42" class="mucosa-loc"></select></div>
-        </div>
-      </div>
-
-      <!-- SECTION 3: Boxes 43-53 -->
-      <div class="card" id="sec3">
-        <div class="card-header">
-          <h2>3. Enamel Opacities/Hypoplasia (Modified DDE) &amp; Dental Fluorosis (Dean's)</h2>
-          <span class="box-badge">Boxes 43 – 53</span>
-        </div>
-        <div class="grid-compact" id="ddeGrid"></div>
-        <hr style="border:none;border-top:1px dashed rgba(13,92,99,0.16);margin:14px 0;" />
-        <div class="grid">
-          <div class="field" style="grid-column: span 2;">
-            <label><span class="bnum">[53]</span>Dental Fluorosis (Dean's Index — Score two most severely affected teeth)</label>
-            <select id="box_53" onchange="updateLiveIndices()">
-              <option value="0">0 - Normal</option>
-              <option value="1">1 - Questionable</option>
-              <option value="2">2 - Very mild (&lt;25%)</option>
-              <option value="3">3 - Mild (&lt;50%)</option>
-              <option value="4">4 - Moderate (all surfaces / brown stain)</option>
-              <option value="5">5 - Severe (pitting / widespread brown stain)</option>
-              <option value="8">8 - Excluded (e.g., crowned tooth)</option>
-              <option value="9">9 - Not recorded</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 4: Boxes 54-65 -->
-      <div class="card" id="sec4">
-        <div class="card-header">
-          <h2>4. Community Periodontal Index (CPI) &amp; Loss of Attachment (LOA)</h2>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="setPerioNotRecorded()">Mark Age &lt;15 (CPI/LOA = 9)</button>
-            <span class="box-badge">Boxes 54 – 65</span>
-          </div>
-        </div>
-        <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
-          <b>CPI [54-59]:</b> 0=Healthy, 1=Bleeding, 2=Calculus, 3=Pocket 4–5mm, 4=Pocket 6mm+, X=Excluded, 9=NR.
-          &nbsp;|&nbsp; <b>LOA [60-65]:</b> 0=0–3mm, 1=4–5mm, 2=6–8mm, 3=9–11mm, 4=12mm+, X=Excluded, 9=NR.
-        </p>
-        <div class="grid-compact" id="cpiGrid"></div>
-        <div style="height:10px;"></div>
-        <div class="grid-compact" id="loaGrid"></div>
-      </div>
-
-      <!-- SECTION 5: Boxes 66-161 -->
-      <div class="card" id="sec5">
-        <div class="card-header">
-          <h2>5. Dentition Status &amp; Treatment Need (Permanent 0–9/T | Primary A–G/T)</h2>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="presetDentition('adult')">Adult Sound (0)</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="presetDentition('child5')">5-yr Primary (A)</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="presetDentition('child12')">12-yr (No 8s)</button>
-            <span class="box-badge">Boxes 66 – 161</span>
-          </div>
-        </div>
-        <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;line-height:1.5;">
-          <b>Crown:</b> 0/A=Sound, 1/B=Decayed, 2/C=Filled+Decay, 3/D=Filled, 4/E=Missing(Caries), 5=Missing(Other), 6/F=Sealant, 7/G=Bridge/Crown/Veneer, 8=Unerupted, T=Trauma, 9=NR.
-          <br><b>Tx Need:</b> 0=None, P=Preventive, F=Sealant, 1=1-Surf, 2=2+Surf, 3=Crown, 4=Veneer, 5=Pulp+Rest, 6=Extraction, 7/8=Other, 9=NR.
-        </p>
-        <div class="arch-wrapper" id="upperArchContainer"></div>
-        <div class="arch-wrapper" id="lowerArchContainer"></div>
-      </div>
-
-      <!-- SECTION 6: Boxes 162-165 -->
-      <div class="card" id="sec6">
-        <div class="card-header">
-          <h2>6. Prosthetic Status &amp; Prosthetic Need</h2>
-          <span class="box-badge">Boxes 162 – 165</span>
-        </div>
-        <div class="grid">
-          <div class="field"><label><span class="bnum">[162]</span>Prosthetic Status — Upper</label><select id="box_162" class="prosth-status"></select></div>
-          <div class="field"><label><span class="bnum">[163]</span>Prosthetic Status — Lower</label><select id="box_163" class="prosth-status"></select></div>
-          <div class="field"><label><span class="bnum">[164]</span>Prosthetic Need — Upper</label><select id="box_164" class="prosth-need"></select></div>
-          <div class="field"><label><span class="bnum">[165]</span>Prosthetic Need — Lower</label><select id="box_165" class="prosth-need"></select></div>
-        </div>
-      </div>
-
-      <!-- SECTION 7: Boxes 166-176 -->
-      <div class="card" id="sec7">
-        <div class="card-header">
-          <h2>7. Dentofacial Anomalies (Dental Aesthetic Index — DAI)</h2>
-          <span class="box-badge">Boxes 166 – 176</span>
-        </div>
-        <div class="grid">
-          <div class="field"><label><span class="bnum">[166]</span>Missing Visible Teeth (Maxilla)</label><input id="box_166" type="number" min="0" max="10" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field"><label><span class="bnum">[167]</span>Missing Visible Teeth (Mandible)</label><input id="box_167" type="number" min="0" max="10" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field">
-            <label><span class="bnum">[168]</span>Crowding (Incisal Segments)</label>
-            <select id="box_168" onchange="updateLiveIndices()">
-              <option value="0">0 - No crowding</option><option value="1">1 - One segment</option><option value="2">2 - Two segments</option><option value="9">9 - Not recorded</option>
-            </select>
-          </div>
-          <div class="field">
-            <label><span class="bnum">[169]</span>Spacing (Incisal Segments)</label>
-            <select id="box_169" onchange="updateLiveIndices()">
-              <option value="0">0 - No spacing</option><option value="1">1 - One segment</option><option value="2">2 - Two segments</option><option value="9">9 - Not recorded</option>
-            </select>
-          </div>
-          <div class="field"><label><span class="bnum">[170]</span>Midline Diastema (mm)</label><input id="box_170" type="number" min="0" max="9" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field"><label><span class="bnum">[171]</span>Largest Ant. Max. Irregularity (mm)</label><input id="box_171" type="number" min="0" max="9" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field"><label><span class="bnum">[172]</span>Largest Ant. Mand. Irregularity (mm)</label><input id="box_172" type="number" min="0" max="9" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field"><label><span class="bnum">[173]</span>Ant. Maxillary Overjet (mm)</label><input id="box_173" type="number" min="0" max="15" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field"><label><span class="bnum">[174]</span>Ant. Mandibular Overjet (mm)</label><input id="box_174" type="number" min="0" max="15" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field"><label><span class="bnum">[175]</span>Vertical Ant. Openbite (mm)</label><input id="box_175" type="number" min="0" max="15" value="0" oninput="updateLiveIndices()" /></div>
-          <div class="field">
-            <label><span class="bnum">[176]</span>Anteroposterior Molar Relation</label>
-            <select id="box_176" onchange="updateLiveIndices()">
-              <option value="0">0 - Normal</option><option value="1">1 - Half cusp</option><option value="2">2 - Full cusp</option><option value="9">9 - Not recorded</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 8: Boxes 177-180 -->
-      <div class="card" id="sec8">
-        <div class="card-header">
-          <h2>8. Need for Immediate Care &amp; Referral + Clinical Notes</h2>
-          <span class="box-badge">Boxes 177 – 180</span>
-        </div>
-        <div class="grid">
-          <div class="field"><label><span class="bnum">[177]</span>Life-Threatening Condition</label><select id="box_177" class="yn9"></select></div>
-          <div class="field"><label><span class="bnum">[178]</span>Pain or Infection</label><select id="box_178" class="yn9"></select></div>
-          <div class="field"><label><span class="bnum">[179]</span>Other Condition (Specify)</label><select id="box_179" class="yn9"></select></div>
-          <div class="field"><label><span class="bnum">[180]</span>Referral Issued</label><select id="box_180" class="yn9"></select></div>
-          <div class="field" style="grid-column: 1 / -1;">
-            <label>Clinical Notes / Other Conditions Specification</label>
-            <textarea id="notes" rows="2" placeholder="Specify codes 7/8 treatment needs, other mucosal conditions, or referral facility..."></textarea>
-          </div>
-        </div>
-      </div>
-    </form>
-  </section>
-
-  <!-- ================= VIEW 2: SAVED RECORDS ================= -->
-  <section id="recordsView" class="view-section">
-    <div class="card">
-      <div class="card-header">
-        <h2>Saved Patient Examinations</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input id="searchRecords" class="clean-input" placeholder="Search ID or Name..." oninput="renderRecordsTable()" style="width:200px;padding:7px 11px;font-size:0.82rem;" />
-          <button class="btn btn-primary btn-sm" onclick="exportExcel()">Download Excel (.xlsx)</button>
-          <button class="btn btn-outline btn-sm" onclick="exportCSV()">Download CSV (SPSS)</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>ID [11-14]</th><th>Name</th><th>Age/Sex</th><th>Exam Type</th>
-              <th>DMFT</th><th>dmft</th><th>Max CPI</th><th>Fluorosis</th><th>DAI</th><th>Referral</th><th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="recordsTbody"></tbody>
-        </table>
-      </div>
+      <a class="btn btn-glass" href="events.html" style="align-self:flex-start;">View All 12 Months &rarr;</a>
     </div>
   </section>
 
-  <!-- ================= VIEW 3: STUDY ANALYTICS & EXPORT ================= -->
-  <section id="analyticsView" class="view-section">
-    <div class="card">
-      <div class="card-header">
-        <h2>Epidemiological Study Analytics (WHO 1997 Standard)</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="exportExcel()">Export Excel (.xlsx)</button>
-          <button class="btn btn-accent btn-sm" onclick="exportPDF()">Export Study Report (.pdf)</button>
-          <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export SPSS Raw (.csv)</button>
-        </div>
+  <!-- LIVE PLATFORM PULSE -->
+  <section class="metrics-grid">
+    <div class="glass metric-card">
+      <div class="metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
       </div>
-      <p id="analyticsNote" style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;"></p>
-
-      <div class="kpi-grid" id="analyticsKpis"></div>
-
-      <div class="charts-grid">
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="font-size:0.9rem;color:var(--primary);margin-bottom:10px;font-weight:800;">Permanent Caries Breakdown (Mean D, M, F, DMFT)</h3>
-          <canvas id="chartCaries" height="220"></canvas>
-        </div>
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="font-size:0.9rem;color:var(--primary);margin-bottom:10px;font-weight:800;">CPI Highest Score Distribution (Boxes 54–59)</h3>
-          <canvas id="chartCpi" height="220"></canvas>
-        </div>
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="font-size:0.9rem;color:var(--primary);margin-bottom:10px;font-weight:800;">Treatment Needs Across Dentition (Boxes 98–113, 146–161)</h3>
-          <canvas id="chartTx" height="220"></canvas>
-        </div>
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="font-size:0.9rem;color:var(--primary);margin-bottom:10px;font-weight:800;">DAI Malocclusion Severity (Boxes 166–176)</h3>
-          <canvas id="chartDai" height="220"></canvas>
-        </div>
+      <div><small>WHO 1997 Surveys</small><strong id="statSurveys">0</strong></div>
+    </div>
+    <div class="glass metric-card">
+      <div class="metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       </div>
-
-      <div class="card" style="margin-top:16px;margin-bottom:0;">
-        <h3 style="font-size:0.9rem;color:var(--primary);margin-bottom:10px;font-weight:800;">WHO Index Age Group Stratification</h3>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr><th>WHO Index Age Group</th><th>n</th><th>Mean DMFT</th><th>Caries Prev. (%)</th><th>Mean dmft</th><th>Mean DAI</th><th>CPI >= 2 (%)</th></tr>
-            </thead>
-            <tbody id="ageStratTbody"></tbody>
-          </table>
-        </div>
+      <div><small>Subjects Screened</small><strong id="statPatients">0</strong></div>
+    </div>
+    <div class="glass metric-card">
+      <div class="metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </div>
+      <div><small>Logged Celebrations</small><strong id="statEvents">0</strong></div>
+    </div>
+    <div class="glass metric-card">
+      <div class="metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </div>
+      <div><small>Registered Alumni</small><strong id="statAlumni">0</strong></div>
     </div>
   </section>
-</div>
 
-<!-- Sticky Glass Bottom Action Bar -->
-<div class="bottom-bar" id="formBottomBar">
-  <div style="font-size:0.82rem;color:var(--muted);">
-    <span id="editModeLabel">Mode: <b style="color:var(--primary);">New Patient Entry</b></span>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" class="btn btn-outline" onclick="resetFormForNext(false)">Clear / Reset</button>
-    <button type="button" class="btn btn-primary" onclick="savePatient(true)">Save &amp; Next Patient &rarr;</button>
-  </div>
-</div>
-
-<!-- WHO 1997 Coding Reference Modal -->
-<div class="modal-backdrop" id="refModal" onclick="if(event.target===this) closeRefModal()">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3>WHO Oral Health Surveys (1997, 4th Edition) — Quick Coding Manual</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeRefModal()">Close</button>
-    </div>
-    <div class="ref-grid">
-      <div class="ref-box">
-        <h4>Dentition Crown (Perm / Prim)</h4>
-        0 / A: Sound<br>1 / B: Decayed<br>2 / C: Filled, with decay<br>3 / D: Filled, no decay<br>
-        4 / E: Missing (caries)<br>5 / -: Missing (other)<br>6 / F: Fissure sealant<br>
-        7 / G: Bridge/Crown/Veneer<br>8 / -: Unerupted<br>T / T: Trauma (fracture)<br>9 / -: Not recorded
-      </div>
-      <div class="ref-box">
-        <h4>Dentition Root (Perm Only)</h4>
-        0: Sound<br>1: Decayed<br>2: Filled, with decay<br>3: Filled, no decay<br>
-        7: Bridge abutment/crown<br>8: Unexposed root<br>9: Not recorded
-      </div>
-      <div class="ref-box">
-        <h4>Treatment Need (98-113, 146-161)</h4>
-        0: None<br>P: Preventive/caries-arresting<br>F: Fissure sealant<br>1: One surface filling<br>
-        2: Two+ surface fillings<br>3: Crown for any reason<br>4: Veneer or laminate<br>
-        5: Pulp care &amp; restoration<br>6: Extraction<br>7 &amp; 8: Other care (specify)<br>9: Not recorded
-      </div>
-      <div class="ref-box">
-        <h4>Modified DDE (Boxes 43–52)</h4>
-        0: Normal<br>1: Demarcated opacity<br>2: Diffuse opacity<br>3: Hypoplasia<br>
-        4: Other defects<br>5: Demarcated + Diffuse<br>6: Demarcated + Hypoplasia<br>
-        7: Diffuse + Hypoplasia<br>8: All three conditions<br>9: Not recorded
-      </div>
+  <!-- CORE MODULES -->
+  <div class="section-head">
+    <div>
+      <h3>Core CiviDent Nexus Modules</h3>
+      <p>Select a workspace to start field diagnostics, plan awareness events, or connect with peers.</p>
     </div>
   </div>
-</div>
 
-<!-- Change Examiner PIN Modal -->
-<div class="modal-backdrop" id="pinModal" onclick="if(event.target===this) closePinSettingsModal()">
-  <div class="modal modal-sm">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3>Change Examiner PIN</h3>
-      <button class="btn btn-outline btn-sm" onclick="closePinSettingsModal()">Close</button>
+  <section class="modules-grid">
+    <a class="glass module-card" href="survey.html">
+      <div>
+        <div class="module-top">
+          <div class="module-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <span class="pill-tag live">PIN Protected • Live</span>
+        </div>
+        <h4>WHO Oral Health Survey (1997)</h4>
+        <p>Exact 4th Edition digital proforma covering Boxes 1–180 with zero 2013 deviations. Includes chairside DMFT/dmft, CPI, LOA, CFI, DAI scoring, offline sync, and instant Excel/SPSS/PDF reports.</p>
+        <ul class="feature-list">
+          <li>Boxes 1–180 Exact</li>
+          <li>Offline Field Sync</li>
+          <li>Excel, CSV &amp; PDF</li>
+          <li>Examiner PIN Lock</li>
+        </ul>
+      </div>
+      <span class="module-cta">Open Clinical Survey &rarr;</span>
+    </a>
+
+    <a class="glass module-card" href="events.html">
+      <div>
+        <div class="module-top">
+          <div class="module-icon amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          </div>
+          <span class="pill-tag live">12-Month Calendar</span>
+        </div>
+        <h4>Year-Wide PHD Events &amp; Celebrations</h4>
+        <p>Track every major Public Health Dentistry observance—from World Oral Health Day and World No Tobacco Day to National PHD Day—and archive departmental camp reports &amp; participant milestones.</p>
+        <ul class="feature-list">
+          <li>17+ Annual Observances</li>
+          <li>Camp Celebration Log</li>
+          <li>IEC Activity Ideas</li>
+        </ul>
+      </div>
+      <span class="module-cta">Explore PHD Events &rarr;</span>
+    </a>
+
+    <a class="glass module-card" href="alumni.html">
+      <div>
+        <div class="module-top">
+          <div class="module-icon sky">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <span class="pill-tag live">Community Directory</span>
+        </div>
+        <h4>Public Health Dentistry Alumni Network</h4>
+        <p>Unite MDS Public Health Dentistry alumni, faculty mentors, MPH researchers, and dental interns. Filter by batch, institution, city, or mentorship availability and register new profiles in seconds.</p>
+        <ul class="feature-list">
+          <li>Batch &amp; City Search</li>
+          <li>Mentorship Badges</li>
+          <li>Self-Registration</li>
+        </ul>
+      </div>
+      <span class="module-cta">Open Alumni Network &rarr;</span>
+    </a>
+  </section>
+
+  <!-- UPCOMING OBSERVANCES PREVIEW -->
+  <div class="section-head">
+    <div>
+      <h3>Next Public Health Dentistry Observances</h3>
+      <p>Plan your upcoming community screening camps, tobacco cessation drives, and alumni meets.</p>
     </div>
-    <p style="font-size:0.79rem;color:var(--muted);margin-bottom:14px;">
-      Updates the 4–6 digit PIN for this device and your PythonAnywhere server (when connected to the PIN-enabled backend).
-    </p>
-    <div class="field" style="margin-bottom:10px;">
-      <label>Current Examiner PIN</label>
-      <input id="curPinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
-    </div>
-    <div class="field" style="margin-bottom:10px;">
-      <label>New Examiner PIN (4–6 digits)</label>
-      <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
-    </div>
-    <div class="field" style="margin-bottom:12px;">
-      <label>Confirm New PIN</label>
-      <input id="confirmPinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
-    </div>
-    <div id="pinChangeMsg" style="min-height:18px;font-size:0.78rem;font-weight:700;color:var(--danger);margin-bottom:10px;"></div>
-    <button type="button" class="btn btn-primary btn-block" onclick="submitPinChange()">Save New Examiner PIN</button>
+    <a class="btn btn-glass" href="events.html" style="padding:7px 14px;font-size:0.78rem;">Full Calendar &rarr;</a>
   </div>
-</div>
+  <section class="upcoming-grid" id="upcomingObsGrid"></section>
 
-<div class="toast" id="toast"></div>
+  <!-- SCALABLE ECOSYSTEM ROADMAP -->
+  <section class="glass roadmap-bar">
+    <div>
+      <h4 style="font-size:0.96rem;font-weight:800;color:var(--primary);margin-bottom:3px;">Built to Grow With Your Department</h4>
+      <p style="font-size:0.8rem;color:var(--muted);">Modular CiviDent Nexus expansion slots ready for future updates:</p>
+    </div>
+    <div class="roadmap-chips">
+      <span class="road-chip">+ Inter-Examiner Kappa Lab</span>
+      <span class="road-chip">+ Oral Health IEC Poster Vault</span>
+      <span class="road-chip">+ Field Camp Geo-Tracker</span>
+      <span class="road-chip">+ Offline Installable PWA</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>CiviDent Nexus</b> • Universal Public Health Dentistry Platform &nbsp;|&nbsp; WHO Oral Health Surveys (1997, 4th Edition) Compliant
+</footer>
 
 <script>
 const DEFAULT_API_URL = "https://DoctorPHD.pythonanywhere.com";
-const DEFAULT_LOCAL_PIN = "1997";
 
-const UPPER_TEETH = ["18","17","16","15","14","13","12","11","21","22","23","24","25","26","27","28"];
-const UPPER_PRIM  = ["","","","55","54","53","52","51","61","62","63","64","65","","",""];
-const LOWER_TEETH = ["48","47","46","45","44","43","42","41","31","32","33","34","35","36","37","38"];
-const LOWER_PRIM  = ["","","","85","84","83","82","81","71","72","73","74","75","","",""];
-const DDE_TEETH   = ["14","13","12","11","21","22","23","24","46","36"];
-const SEXTANTS    = ["17/16","11","26/27","47/46","31","36/37"];
+const PHD_OBSERVANCES = [
+  { month: 1, day: 30, name: "World Leprosy Day / Anti-Leprosy Day", category: "Global Health", badge: "WHO", focus: "Oral & maxillofacial manifestations screening and stigma-free community care." },
+  { month: 2, day: 4,  name: "World Cancer Day", category: "Oral Cancer & Tobacco", badge: "Global", focus: "Community oral cancer & precancerous lesion (OPMD) screening camps and self-exam awareness." },
+  { month: 3, day: 20, name: "World Oral Health Day (WOHD)", category: "Oral Health", badge: "Flagship", focus: "FDI global celebration: school brushing drills, community checkups, and WHO 1997 screening drives." },
+  { month: 4, day: 7,  name: "World Health Day", category: "Global Health", badge: "WHO", focus: "Integrating oral health into primary health care and Universal Health Coverage initiatives." },
+  { month: 4, day: 25, name: "World Malaria Day", category: "Global Health", badge: "WHO", focus: "Interdisciplinary preventive health education in rural outreach postings." },
+  { month: 5, day: 31, name: "World No Tobacco Day (WNTD)", category: "Oral Cancer & Tobacco", badge: "Flagship", focus: "Tobacco cessation counseling (5A's & 5R's), smokeless tobacco awareness, and youth pledges." },
+  { month: 6, day: 19, name: "National Public Health Dentistry Day", category: "PHD Specialty", badge: "IAPHD", focus: "Annual IAPHD celebration honoring Public Health Dentists, outreach camps, and alumni symposiums." },
+  { month: 6, day: 26, name: "Intl. Day Against Drug Abuse", category: "Oral Cancer & Tobacco", badge: "UN", focus: "Substance & areca-nut harm prevention workshops for adolescents and college students." },
+  { month: 7, day: 1,  name: "National Doctors' Day (India)", category: "PHD Specialty", badge: "National", focus: "Celebrating public health clinicians, faculty mentors, and rural dental outreach teams." },
+  { month: 7, day: 27, name: "World Head & Neck Cancer Day", category: "Oral Cancer & Tobacco", badge: "Global", focus: "Early detection drives for leukoplakia, erythroplakia, OSMF, and oral squamous cell carcinoma." },
+  { month: 8, day: 1,  name: "National Oral Hygiene Day", category: "Oral Health", badge: "ISP / National", focus: "Plaque control demonstrations, modified Bass brushing workshops, and geriatric hygiene kits." },
+  { month: 9, day: 29, name: "World Heart Day", category: "Global Health", badge: "Global", focus: "Educating communities on the bidirectional periodontal–cardiovascular health link." },
+  { month: 10, day: 1, name: "International Day of Older Persons", category: "Community Outreach", badge: "UN", focus: "Geriatric dental camps, denture hygiene drives, and prosthetic need assessments (WHO Boxes 162–165)." },
+  { month: 10, day: 10, name: "World Mental Health Day", category: "Global Health", badge: "WHO", focus: "Stress-related bruxism, TMJ awareness, and dental anxiety reduction in community clinics." },
+  { month: 11, day: 7, name: "National Toothbrushing & Cancer Awareness Day", category: "Oral Health", badge: "National", focus: "Twice-daily fluoridated brushing drives for school children & community cancer awareness." },
+  { month: 11, day: 14, name: "Children's Day & World Diabetes Day", category: "Community Outreach", badge: "Dual Day", focus: "5-yr & 12-yr school caries prevention (pit & fissure sealants) + diabetic periodontal screening." },
+  { month: 12, day: 1, name: "World AIDS Day", category: "Global Health", badge: "WHO", focus: "Infection control standards, oral manifestations of HIV awareness, and stigma-free care." }
+];
 
-let state = {
-  apiUrl: localStorage.getItem("who97_api_url") || DEFAULT_API_URL,
-  online: false,
-  serverPinProtected: false,
-  sessionPin: sessionStorage.getItem("who97_session_pin") || "",
-  unlocked: false,
-  surveys: JSON.parse(localStorage.getItem("who97_surveys") || "[]"),
-  activeSurveyId: localStorage.getItem("who97_active_survey") || "",
-  records: [],
-  charts: {},
-  lastKpis: {}
-};
-
-function apiHeaders(extra = {}) {
-  const h = { ...extra };
-  if (state.sessionPin) h["X-Examiner-Pin"] = state.sessionPin;
-  return h;
-}
-
-function getLocalPin() {
-  return localStorage.getItem("who97_local_pin") || DEFAULT_LOCAL_PIN;
-}
-
-// ---------------- INITIALIZATION & PIN AUTH ----------------
-async function initUI() {
-  document.getElementById("exam_date").valueAsDate = new Date();
-  document.getElementById("apiUrlInput").value = state.apiUrl;
-
-  populateSelects();
-  buildDdeGrid();
-  buildPerioGrids();
-  buildArchTable("upperArchContainer", "Upper Arch", UPPER_TEETH, UPPER_PRIM, 66, 82, 98);
-  buildArchTable("lowerArchContainer", "Lower Arch", LOWER_TEETH, LOWER_PRIM, 114, 130, 146);
-
-  if (state.surveys.length === 0) {
-    state.surveys = [{ id: "local_1", title: "Default WHO 1997 Field Survey", location: "Primary Site", country_code: "0356", examiner_code: "1" }];
-    saveLocalSurveys();
-  }
-  if (!state.activeSurveyId) state.activeSurveyId = String(state.surveys[0].id);
-
-  updateLiveIndices();
-  await checkServerHealthOnly();
-
-  if (state.sessionPin) {
-    const valid = await validatePinCandidate(state.sessionPin);
-    if (valid) {
-      await unlockWorkspaceAfterAuth();
-      return;
-    } else {
-      sessionStorage.removeItem("who97_session_pin");
-      state.sessionPin = "";
-    }
-  }
-  document.getElementById("pinField").focus();
-}
-
-async function checkServerHealthOnly() {
-  const url = (state.apiUrl || DEFAULT_API_URL).trim().replace(/\/$/, "");
-  const hint = document.getElementById("lockServerHint");
-  const dot = document.getElementById("lockDot");
-  try {
-    const res = await fetch(`${url}/api/health`);
-    if (!res.ok) throw new Error();
-    const info = await res.json();
-    state.online = true;
-    state.serverPinProtected = Boolean(info.pin_protected);
-    hint.textContent = state.serverPinProtected
-      ? "Connected to DoctorPHD server (Server PIN Protected)"
-      : "Connected to DoctorPHD server (Local PIN Lock)";
-    dot.style.background = "#16a34a";
-  } catch {
-    state.online = false;
-    state.serverPinProtected = false;
-    hint.textContent = "Offline Mode active (Local PIN Lock)";
-    dot.style.background = "#d97706";
-  }
-}
-
-async function validatePinCandidate(pin) {
-  if (!pin) return false;
-  if (state.online && state.serverPinProtected) {
-    try {
-      const res = await fetch(`${state.apiUrl}/api/auth/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin })
-      });
-      if (res.ok) {
-        localStorage.setItem("who97_local_pin", pin);
-        return true;
-      }
-      return false;
-    } catch {
-      return pin === getLocalPin();
-    }
-  }
-  return pin === getLocalPin();
-}
-
-function onPinFieldInput() {
-  const f = document.getElementById("pinField");
-  f.value = f.value.replace(/\D/g, "").slice(0, 6);
-  document.getElementById("pinError").textContent = "";
-  renderPinDots(f.value.length);
-}
-
-function renderPinDots(len) {
-  const count = Math.max(4, len);
-  const wrap = document.getElementById("pinDots");
-  let html = "";
-  for (let i = 0; i < count; i++) {
-    html += `<span class="pin-dot ${i < len ? 'filled' : ''}"></span>`;
-  }
-  wrap.innerHTML = html;
-}
-
-function padPress(digit) {
-  const f = document.getElementById("pinField");
-  if (f.value.length >= 6) return;
-  f.value += digit;
-  onPinFieldInput();
-}
-
-function padBack() {
-  const f = document.getElementById("pinField");
-  f.value = f.value.slice(0, -1);
-  onPinFieldInput();
-}
-
-function padClear() {
-  const f = document.getElementById("pinField");
-  f.value = "";
-  onPinFieldInput();
-}
-
-function togglePinVisibility() {
-  const f = document.getElementById("pinField");
-  f.type = f.type === "password" ? "text" : "password";
-}
-
-async function verifyPinUnlock() {
-  const f = document.getElementById("pinField");
-  const pin = f.value.trim();
-  const err = document.getElementById("pinError");
-  const card = document.getElementById("lockCard");
-  const btn = document.getElementById("unlockBtn");
-
-  if (pin.length < 4) {
-    err.textContent = "Please enter at least 4 digits.";
-    triggerShake(card);
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = "Verifying PIN…";
-  const ok = await validatePinCandidate(pin);
-  btn.disabled = false;
-  btn.textContent = "Unlock Clinical Workspace";
-
-  if (!ok) {
-    err.textContent = "Incorrect Examiner PIN. Please try again.";
-    triggerShake(card);
-    f.value = "";
-    renderPinDots(0);
-    f.focus();
-    return;
-  }
-
-  state.sessionPin = pin;
-  sessionStorage.setItem("who97_session_pin", pin);
-  await unlockWorkspaceAfterAuth();
-}
-
-function triggerShake(el) {
-  el.classList.remove("shake");
-  void el.offsetWidth;
-  el.classList.add("shake");
-}
-
-async function unlockWorkspaceAfterAuth() {
-  state.unlocked = true;
-  document.getElementById("lockScreen").classList.add("unlocked");
-  await connectBackend(true);
-}
-
-function lockWorkspace() {
-  state.unlocked = false;
-  state.sessionPin = "";
-  sessionStorage.removeItem("who97_session_pin");
-  const f = document.getElementById("pinField");
-  f.value = "";
-  f.type = "password";
-  renderPinDots(0);
-  document.getElementById("pinError").textContent = "";
-  document.getElementById("lockScreen").classList.remove("unlocked");
-  setTimeout(() => f.focus(), 250);
-}
-
-function openPinSettingsModal() {
-  document.getElementById("curPinInput").value = "";
-  document.getElementById("newPinInput").value = "";
-  document.getElementById("confirmPinInput").value = "";
-  document.getElementById("pinChangeMsg").textContent = "";
-  document.getElementById("pinModal").classList.add("open");
-}
-
-function closePinSettingsModal() {
-  document.getElementById("pinModal").classList.remove("open");
-}
-
-async function submitPinChange() {
-  const cur = document.getElementById("curPinInput").value.trim();
-  const next = document.getElementById("newPinInput").value.trim();
-  const conf = document.getElementById("confirmPinInput").value.trim();
-  const msg = document.getElementById("pinChangeMsg");
-
-  if (!/^\d{4,6}$/.test(next)) {
-    msg.textContent = "New PIN must be 4 to 6 numeric digits.";
-    return;
-  }
-  if (next !== conf) {
-    msg.textContent = "New PIN and confirmation do not match.";
-    return;
-  }
-  const curValid = await validatePinCandidate(cur);
-  if (!curValid) {
-    msg.textContent = "Current Examiner PIN is incorrect.";
-    return;
-  }
-
-  if (state.online && state.serverPinProtected) {
-    try {
-      const res = await fetch(`${state.apiUrl}/api/auth/change-pin`, {
-        method: "POST",
-        headers: apiHeaders({ "Content-Type": "application/json", "X-Examiner-Pin": cur }),
-        body: JSON.stringify({ new_pin: next })
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        msg.textContent = err.error || "Server rejected PIN change.";
-        return;
-      }
-    } catch {
-      msg.textContent = "Could not reach server to update PIN.";
-      return;
-    }
-  }
-
-  localStorage.setItem("who97_local_pin", next);
-  state.sessionPin = next;
-  sessionStorage.setItem("who97_session_pin", next);
-  closePinSettingsModal();
-  showToast("Examiner PIN updated successfully!");
-}
-
-// ---------------- FORM BUILDERS ----------------
-function populateSelects() {
-  document.querySelectorAll(".yn9").forEach(el => {
-    el.innerHTML = `<option value="0">0 - Absent / No</option><option value="1">1 - Present / Yes</option><option value="9">9 - Not recorded</option>`;
+function getNextObservance() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let best = null;
+  PHD_OBSERVANCES.forEach(ev => {
+    let target = new Date(today.getFullYear(), ev.month - 1, ev.day);
+    if (target < today) target = new Date(today.getFullYear() + 1, ev.month - 1, ev.day);
+    const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+    if (!best || diffDays < best.diffDays) best = { ...ev, target, diffDays };
   });
-  const mCond = `
-    <option value="0">0 - No abnormal condition</option>
-    <option value="1">1 - Malignant tumour (oral cancer)</option>
-    <option value="2">2 - Leukoplakia</option>
-    <option value="3">3 - Lichen planus</option>
-    <option value="4">4 - Ulceration (aphthous/herpetic/traumatic)</option>
-    <option value="5">5 - Acute necrotizing gingivitis (ANUG)</option>
-    <option value="6">6 - Candidiasis</option>
-    <option value="7">7 - Abscess</option>
-    <option value="8">8 - Other condition</option>
-    <option value="9">9 - Not recorded</option>`;
-  document.querySelectorAll(".mucosa-cond").forEach(el => el.innerHTML = mCond);
-
-  const mLoc = `
-    <option value="9">9 - Not recorded / N/A</option>
-    <option value="0">0 - Vermilion border</option>
-    <option value="1">1 - Commissures</option>
-    <option value="2">2 - Lips</option>
-    <option value="3">3 - Sulci</option>
-    <option value="4">4 - Buccal mucosa</option>
-    <option value="5">5 - Floor of the mouth</option>
-    <option value="6">6 - Tongue</option>
-    <option value="7">7 - Hard and/or soft palate</option>
-    <option value="8">8 - Alveolar ridges / gingiva</option>`;
-  document.querySelectorAll(".mucosa-loc").forEach(el => el.innerHTML = mLoc);
-
-  const pStat = `
-    <option value="0">0 - No prosthesis</option>
-    <option value="1">1 - Bridge</option>
-    <option value="2">2 - More than one bridge</option>
-    <option value="3">3 - Partial denture</option>
-    <option value="4">4 - Both bridge(s) and partial denture(s)</option>
-    <option value="5">5 - Full removable denture</option>
-    <option value="9">9 - Not recorded</option>`;
-  document.querySelectorAll(".prosth-status").forEach(el => el.innerHTML = pStat);
-
-  const pNeed = `
-    <option value="0">0 - No prosthesis needed</option>
-    <option value="1">1 - One-unit prosthesis</option>
-    <option value="2">2 - Multi-unit prosthesis</option>
-    <option value="3">3 - Combination (one &amp; multi-unit)</option>
-    <option value="4">4 - Full prosthesis</option>
-    <option value="9">9 - Not recorded</option>`;
-  document.querySelectorAll(".prosth-need").forEach(el => el.innerHTML = pNeed);
+  return best;
 }
 
-function buildDdeGrid() {
-  const wrap = document.getElementById("ddeGrid");
-  wrap.innerHTML = DDE_TEETH.map((t, i) => `
-    <div class="field">
-      <label><span class="bnum">[${43+i}]</span>Tooth ${t}</label>
-      <select id="box_${43+i}">
-        <option value="0">0 - Normal</option><option value="1">1 - Demarcated</option>
-        <option value="2">2 - Diffuse</option><option value="3">3 - Hypoplasia</option>
-        <option value="4">4 - Other</option><option value="5">5 - Dem+Diff</option>
-        <option value="6">6 - Dem+Hypo</option><option value="7">7 - Diff+Hypo</option>
-        <option value="8">8 - All 3</option><option value="9">9 - NR</option>
-      </select>
-    </div>`).join("");
+function getUpcomingObservances(limit = 3) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return PHD_OBSERVANCES.map(ev => {
+    let target = new Date(today.getFullYear(), ev.month - 1, ev.day);
+    if (target < today) target = new Date(today.getFullYear() + 1, ev.month - 1, ev.day);
+    const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+    return { ...ev, target, diffDays };
+  }).sort((a, b) => a.diffDays - b.diffDays).slice(0, limit);
 }
 
-function buildPerioGrids() {
-  document.getElementById("cpiGrid").innerHTML = SEXTANTS.map((s, i) => `
-    <div class="field">
-      <label><span class="bnum">[${54+i}]</span>CPI ${s}</label>
-      <select id="box_${54+i}" onchange="updateLiveIndices()">
-        <option value="0">0 - Healthy</option><option value="1">1 - Bleeding</option>
-        <option value="2">2 - Calculus</option><option value="3">3 - Pocket 4-5</option>
-        <option value="4">4 - Pocket 6+</option><option value="X">X - Excluded</option><option value="9">9 - NR</option>
-      </select>
-    </div>`).join("");
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  document.getElementById("loaGrid").innerHTML = SEXTANTS.map((s, i) => `
-    <div class="field">
-      <label><span class="bnum">[${60+i}]</span>LOA ${s}</label>
-      <select id="box_${60+i}" onchange="updateLiveIndices()">
-        <option value="0">0 - 0-3 mm</option><option value="1">1 - 4-5 mm</option>
-        <option value="2">2 - 6-8 mm</option><option value="3">3 - 9-11 mm</option>
-        <option value="4">4 - 12+ mm</option><option value="X">X - Excluded</option><option value="9">9 - NR</option>
-      </select>
-    </div>`).join("");
+
+function renderObservanceWidgets() {
+  const next = getNextObservance();
+  document.getElementById("nextObsBadge").textContent = `${next.badge} • ${next.category}`;
+  document.getElementById("nextObsDays").textContent = next.diffDays === 0 ? "TODAY" : next.diffDays;
+  document.getElementById("nextObsUnit").textContent = next.diffDays === 0 ? "Happening now!" : (next.diffDays === 1 ? "day left" : "days left");
+  document.getElementById("nextObsTitle").textContent = next.name;
+  document.getElementById("nextObsDate").textContent = `${MONTH_NAMES[next.month - 1]} ${next.day}, ${next.target.getFullYear()}`;
+  document.getElementById("nextObsDesc").textContent = next.focus;
+
+  const list = getUpcomingObservances(3);
+  document.getElementById("upcomingObsGrid").innerHTML = list.map(ev => `
+    <div class="glass obs-mini">
+      <div class="date-chip">
+        <span class="m">${MONTH_NAMES[ev.month - 1]}</span>
+        <span class="d">${String(ev.day).padStart(2, "0")}</span>
+      </div>
+      <div>
+        <h5>${ev.name}</h5>
+        <p>${ev.focus}</p>
+      </div>
+    </div>
+  `).join("");
 }
 
-function buildArchTable(containerId, title, permTeeth, primTeeth, crownStart, rootStart, txStart) {
-  let html = `<table class="arch-table"><thead><tr><th>${title} (Perm)</th>`;
-  permTeeth.forEach((t, idx) => html += `<th class="${idx===7?'midline-sep':''}">${t}</th>`);
-  html += `</tr><tr><th class="primary-label">Primary Code</th>`;
-  primTeeth.forEach((p, idx) => html += `<th class="primary-label ${idx===7?'midline-sep':''}">${p || "—"}</th>`);
-  html += `</tr></thead><tbody>`;
-
-  const rows = [
-    { label: `Crown [${crownStart}-${crownStart+15}]`, prefix: "crown", start: crownStart, def: "0" },
-    { label: `Root [${rootStart}-${rootStart+15}]`, prefix: "root", start: rootStart, def: "8" },
-    { label: `Treatment [${txStart}-${txStart+15}]`, prefix: "tx", start: txStart, def: "0" }
-  ];
-
-  rows.forEach(r => {
-    html += `<tr><td class="row-lbl">${r.label}</td>`;
-    permTeeth.forEach((t, idx) => {
-      html += `<td class="${idx===7?'midline-sep':''}">
-        <input class="tooth-input" id="${r.prefix}_${t}" maxlength="1" value="${r.def}"
-               onfocus="this.select()" oninput="styleToothInput(this); updateLiveIndices();" />
-        <span class="box-mini">${r.start + idx}</span>
-      </td>`;
-    });
-    html += `</tr>`;
-  });
-  html += `</tbody></table>`;
-  document.getElementById(containerId).innerHTML = html;
-}
-
-function styleToothInput(el) {
-  el.value = el.value.toUpperCase().trim();
-  el.classList.remove("decayed", "filled", "missing", "tx-need");
-  const v = el.value;
-  if (el.id.startsWith("tx_")) {
-    if (v && v !== "0" && v !== "9") el.classList.add("tx-need");
-    return;
-  }
-  if (["1","2","B","C"].includes(v)) el.classList.add("decayed");
-  else if (["3","D","6","F","7","G"].includes(v)) el.classList.add("filled");
-  else if (["4","5","E","8"].includes(v)) el.classList.add("missing");
-}
-
-function presetDentition(mode) {
-  const all = [...UPPER_TEETH, ...LOWER_TEETH];
-  const primSet = new Set(["15","14","13","12","11","21","22","23","24","25","45","44","43","42","41","31","32","33","34","35"]);
-  const thirdMolars = new Set(["18","28","38","48"]);
-
-  all.forEach(t => {
-    const c = document.getElementById("crown_" + t);
-    const r = document.getElementById("root_" + t);
-    const tx = document.getElementById("tx_" + t);
-    tx.value = "0";
-    if (mode === "adult") {
-      c.value = "0"; r.value = "8";
-    } else if (mode === "child5") {
-      c.value = primSet.has(t) ? "A" : "8";
-      r.value = "9";
-    } else if (mode === "child12") {
-      c.value = thirdMolars.has(t) ? "8" : "0";
-      r.value = "8";
-    }
-    styleToothInput(c); styleToothInput(r); styleToothInput(tx);
-  });
-  if (mode === "child5" || mode === "child12") setPerioNotRecorded();
-  updateLiveIndices();
-  showToast("Dentition preset applied.");
-}
-
-function setPerioNotRecorded() {
-  for (let i = 54; i <= 65; i++) document.getElementById("box_" + i).value = "9";
-  updateLiveIndices();
-}
-
-// ---------------- FORM DATA & LIVE METRICS ----------------
-function collectFormData() {
-  const data = {
-    country_code: document.getElementById("country_code").value.trim(),
-    exam_date: document.getElementById("exam_date").value,
-    patient_id: document.getElementById("patient_id").value.trim() || "0001",
-    patient_name: document.getElementById("patient_name").value.trim().toUpperCase(),
-    dob: document.getElementById("dob").value.trim(),
-    age: parseInt(document.getElementById("age").value || "0", 10),
-    geo_location: document.getElementById("geo_location").value.trim(),
-    notes: document.getElementById("notes").value.trim(),
-    dentition_crown: {}, dentition_root: {}, dentition_tx: {}
-  };
-
-  const singleBoxes = [
-    15,16,23,24,25,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,
-    43,44,45,46,47,48,49,50,51,52,53,
-    54,55,56,57,58,59,60,61,62,63,64,65,
-    162,163,164,165,
-    166,167,168,169,170,171,172,173,174,175,176,
-    177,178,179,180
-  ];
-  singleBoxes.forEach(b => {
-    const el = document.getElementById("box_" + b);
-    if (el) data["box_" + b] = el.value;
-  });
-
-  [...UPPER_TEETH, ...LOWER_TEETH].forEach(t => {
-    data.dentition_crown[t] = (document.getElementById("crown_" + t).value || "0").toUpperCase();
-    data.dentition_root[t]  = (document.getElementById("root_" + t).value || "8").toUpperCase();
-    data.dentition_tx[t]    = (document.getElementById("tx_" + t).value || "0").toUpperCase();
-  });
-  return data;
-}
-
-function loadFormData(d, recordId = "") {
-  document.getElementById("editingRecordId").value = recordId;
-  document.getElementById("editModeLabel").innerHTML = recordId
-    ? `Mode: <b style="color:var(--accent);">Editing Patient #${d.patient_id}</b>`
-    : `Mode: <b style="color:var(--primary);">New Patient Entry</b>`;
-
-  document.getElementById("country_code").value = d.country_code || "0356";
-  document.getElementById("exam_date").value = d.exam_date || new Date().toISOString().slice(0,10);
-  document.getElementById("patient_id").value = d.patient_id || "0001";
-  document.getElementById("patient_name").value = d.patient_name || "";
-  document.getElementById("dob").value = d.dob || "";
-  document.getElementById("age").value = d.age ?? 12;
-  document.getElementById("geo_location").value = d.geo_location || "01";
-  document.getElementById("notes").value = d.notes || "";
-
-  Object.keys(d).forEach(k => {
-    if (k.startsWith("box_")) {
-      const el = document.getElementById(k);
-      if (el) el.value = d[k];
-    }
-  });
-
-  [...UPPER_TEETH, ...LOWER_TEETH].forEach(t => {
-    const c = document.getElementById("crown_" + t);
-    const r = document.getElementById("root_" + t);
-    const tx = document.getElementById("tx_" + t);
-    c.value = d.dentition_crown?.[t] ?? "0";
-    r.value = d.dentition_root?.[t] ?? "8";
-    tx.value = d.dentition_tx?.[t] ?? "0";
-    styleToothInput(c); styleToothInput(r); styleToothInput(tx);
-  });
-  updateLiveIndices();
-}
-
-function computeClientMetrics(d) {
-  const age = parseInt(d.age || 0, 10);
-  let D = 0, M = 0, F = 0, dp = 0, mp = 0, fp = 0, hasPrim = false;
-  [...UPPER_TEETH, ...LOWER_TEETH].forEach(t => {
-    const c = String(d.dentition_crown?.[t] || "").toUpperCase();
-    if (c === "1" || c === "2") D++;
-    else if (c === "4" || (c === "5" && age >= 30)) M++;
-    else if (c === "3") F++;
-    else if (c === "B" || c === "C") { dp++; hasPrim = true; }
-    else if (c === "E") { mp++; hasPrim = true; }
-    else if (c === "D") { fp++; hasPrim = true; }
-    else if (["A","F","G"].includes(c)) hasPrim = true;
-  });
-
-  const cpiVals = [54,55,56,57,58,59].map(i => String(d["box_"+i] || "9").toUpperCase());
-  const numCpi = cpiVals.filter(v => ["0","1","2","3","4"].includes(v)).map(Number);
-  const maxCpi = numCpi.length ? String(Math.max(...numCpi)) : (cpiVals.every(v => v==="X") ? "X" : "9");
-
-  const loaVals = [60,61,62,63,64,65].map(i => String(d["box_"+i] || "9").toUpperCase());
-  const numLoa = loaVals.filter(v => ["0","1","2","3","4"].includes(v)).map(Number);
-  const maxLoa = numLoa.length ? String(Math.max(...numLoa)) : (loaVals.every(v => v==="X") ? "X" : "9");
-
-  let dai = 0;
-  const daiValid = [166,167,168,169,170,171,172,173,174,175,176].every(i => String(d["box_"+i]) !== "9" && String(d["box_"+i]) !== "");
-  if (daiValid) {
-    const n = i => parseInt(d["box_"+i] || 0, 10);
-    dai = (n(166)+n(167))*6 + n(168) + n(169) + n(170)*3 + n(171) + n(172) + n(173)*2 + n(174)*4 + n(175)*4 + n(176)*3 + 13;
-  }
-  return { D, M, F, dmft: D+M+F, dp, mp, fp, dmftP: dp+mp+fp, hasPrim, maxCpi, maxLoa, dai };
-}
-
-function setKpiAnimated(elId, wrapId, val) {
+function animateCount(elId, target) {
   const el = document.getElementById(elId);
-  if (state.lastKpis[elId] !== undefined && state.lastKpis[elId] !== val) {
-    const wrap = document.getElementById(wrapId);
-    wrap.classList.add("bump");
-    setTimeout(() => wrap.classList.remove("bump"), 300);
-  }
-  state.lastKpis[elId] = val;
-  el.textContent = val;
+  const end = parseInt(target || 0, 10);
+  if (end <= 0) { el.textContent = "0"; return; }
+  let cur = 0;
+  const step = Math.max(1, Math.ceil(end / 22));
+  const timer = setInterval(() => {
+    cur += step;
+    if (cur >= end) { el.textContent = end; clearInterval(timer); }
+    else el.textContent = cur;
+  }, 24);
 }
 
-function updateLiveIndices() {
-  const d = collectFormData();
-  const m = computeClientMetrics(d);
-  const daiCat = m.dai === 0 ? "NR" : m.dai <= 25 ? "Normal" : m.dai <= 30 ? "Definite" : m.dai <= 35 ? "Severe" : "Handicapping";
-  setKpiAnimated("kpiId", "kpiWrapId", d.patient_id);
-  setKpiAnimated("kpiDmft", "kpiWrapDmft", `${m.dmft} (${m.D}-${m.M}-${m.F})`);
-  setKpiAnimated("kpiDmftP", "kpiWrapDmftP", String(m.dmftP));
-  setKpiAnimated("kpiCpi", "kpiWrapCpi", `${m.maxCpi} / ${m.maxLoa}`);
-  setKpiAnimated("kpiFluor", "kpiWrapFluor", d.box_53);
-  setKpiAnimated("kpiDai", "kpiWrapDai", m.dai ? `${m.dai} (${daiCat})` : "Not Rec.");
-}
-
-// ---------------- BACKEND / OFFLINE STORAGE & SYNC ----------------
-function toggleServerDrawer() {
-  document.getElementById("serverDrawer").classList.toggle("open");
-}
-
-function resetDefaultApi() {
-  document.getElementById("apiUrlInput").value = DEFAULT_API_URL;
-  connectBackend(false);
-}
-
-function getAllUnsyncedLocal() {
-  const items = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.startsWith("who97_records_")) {
-      try {
-        const arr = JSON.parse(localStorage.getItem(key) || "[]");
-        arr.forEach(r => { if (r.synced === false) items.push({ key, record: r }); });
-      } catch {}
-    }
-  }
-  return items;
-}
-
-async function connectBackend(silent = false) {
-  const url = (document.getElementById("apiUrlInput").value.trim() || DEFAULT_API_URL).replace(/\/$/, "");
-  state.apiUrl = url;
-  localStorage.setItem("who97_api_url", url);
+async function loadPlatformSummary() {
+  const apiUrl = (localStorage.getItem("who97_api_url") || DEFAULT_API_URL).replace(/\/$/, "");
   const pill = document.getElementById("connStatus");
   const txt = document.getElementById("connText");
-
   try {
-    const res = await fetch(`${url}/api/health`);
+    const res = await fetch(`${apiUrl}/api/public/summary`);
     if (!res.ok) throw new Error();
-    const info = await res.json();
-    state.online = true;
-    state.serverPinProtected = Boolean(info.pin_protected);
+    const s = await res.json();
     pill.classList.add("online");
     txt.textContent = "Live • DoctorPHD";
-    await fetchServerSurveys();
-    updateOfflineBadge();
-    if (!silent) showToast("Connected to PythonAnywhere backend!");
+    animateCount("statSurveys", s.surveys_count);
+    animateCount("statPatients", s.patients_screened);
+    animateCount("statEvents", s.events_logged);
+    animateCount("statAlumni", s.alumni_count);
   } catch {
-    state.online = false;
+    // Fallback to local counts
     pill.classList.remove("online");
-    txt.textContent = "Offline Local Mode";
-    renderSurveyDropdown();
-    loadRecords();
-    if (!silent) showToast("Server unreachable — working safely in Offline Mode.");
+    txt.textContent = "Offline Ready";
+    const localSurveys = JSON.parse(localStorage.getItem("who97_surveys") || "[]");
+    const localEvents = JSON.parse(localStorage.getItem("cdn_events_local") || "[]");
+    const localAlumni = JSON.parse(localStorage.getItem("cdn_alumni_local") || "[]");
+    animateCount("statSurveys", localSurveys.length);
+    animateCount("statPatients", 0);
+    animateCount("statEvents", localEvents.length);
+    animateCount("statAlumni", localAlumni.length);
   }
 }
 
-async function fetchServerSurveys() {
-  const res = await fetch(`${state.apiUrl}/api/surveys`, { headers: apiHeaders() });
-  if (res.status === 401) {
-    showToast("Session PIN expired or changed. Please unlock again.");
-    lockWorkspace();
-    return;
-  }
-  let list = await res.json();
-  if (list.length === 0) {
-    const cr = await fetch(`${state.apiUrl}/api/surveys`, {
-      method: "POST",
-      headers: apiHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ title: "WHO 1997 Community Survey", location: "Field Site 1", country_code: "0356", examiner_code: "1" })
-    });
-    const created = await cr.json();
-    list = [created];
-  }
-  state.surveys = list;
-  if (!list.some(s => String(s.id) === String(state.activeSurveyId))) {
-    state.activeSurveyId = String(list[0].id);
-    localStorage.setItem("who97_active_survey", state.activeSurveyId);
-  }
-  renderSurveyDropdown();
-  await loadRecords();
-}
-
-function saveLocalSurveys() {
-  localStorage.setItem("who97_surveys", JSON.stringify(state.surveys));
-}
-
-function renderSurveyDropdown() {
-  const sel = document.getElementById("activeSurveySelect");
-  sel.innerHTML = state.surveys.map(s => `<option value="${s.id}">${s.title} ${s.location ? '('+s.location+')' : ''}</option>`).join("");
-  sel.value = state.activeSurveyId;
-}
-
-async function createNewSurvey() {
-  const title = prompt("Enter Survey Title (e.g., Ward A School Survey 2026):");
-  if (!title) return;
-  const location = prompt("Enter Location / Camp Name:") || "";
-
-  if (state.online) {
-    const res = await fetch(`${state.apiUrl}/api/surveys`, {
-      method: "POST",
-      headers: apiHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        title, location,
-        country_code: document.getElementById("country_code").value,
-        examiner_code: document.getElementById("box_15").value
-      })
-    });
-    if (res.status === 401) { lockWorkspace(); return; }
-    const created = await res.json();
-    state.activeSurveyId = String(created.id);
-    localStorage.setItem("who97_active_survey", state.activeSurveyId);
-    await fetchServerSurveys();
-  } else {
-    const newS = { id: "local_" + Date.now(), title, location, country_code: "0356", examiner_code: "1" };
-    state.surveys.unshift(newS);
-    state.activeSurveyId = newS.id;
-    saveLocalSurveys();
-    localStorage.setItem("who97_active_survey", state.activeSurveyId);
-    renderSurveyDropdown();
-    loadRecords();
-  }
-  showToast("New survey created!");
-}
-
-function onSurveyChange() {
-  state.activeSurveyId = document.getElementById("activeSurveySelect").value;
-  localStorage.setItem("who97_active_survey", state.activeSurveyId);
-  loadRecords();
-}
-
-function getLocalRecordsKey() { return "who97_records_" + state.activeSurveyId; }
-
-async function loadRecords() {
-  if (state.online && !String(state.activeSurveyId).startsWith("local_")) {
-    const res = await fetch(`${state.apiUrl}/api/surveys/${state.activeSurveyId}/records`, { headers: apiHeaders() });
-    if (res.status === 401) { lockWorkspace(); return; }
-    state.records = await res.json();
-  } else {
-    state.records = JSON.parse(localStorage.getItem(getLocalRecordsKey()) || "[]");
-  }
-  document.getElementById("navCount").textContent = state.records.length;
-  renderRecordsTable();
-  if (document.getElementById("analyticsView").classList.contains("active")) renderAnalytics();
-  updateOfflineBadge();
-  suggestNextPatientId();
-}
-
-function suggestNextPatientId() {
-  if (document.getElementById("editingRecordId").value) return;
-  const maxId = state.records.reduce((acc, r) => Math.max(acc, parseInt(r.patient_id || "0", 10) || 0), 0);
-  document.getElementById("patient_id").value = String(maxId + 1).padStart(4, "0");
-  updateLiveIndices();
-}
-
-async function savePatient(resetAfter = true) {
-  const data = collectFormData();
-  const m = computeClientMetrics(data);
-  const editId = document.getElementById("editingRecordId").value;
-
-  if (state.online && !String(state.activeSurveyId).startsWith("local_")) {
-    const url = editId ? `${state.apiUrl}/api/records/${editId}` : `${state.apiUrl}/api/records`;
-    const method = editId ? "PUT" : "POST";
-    const res = await fetch(url, {
-      method,
-      headers: apiHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ survey_id: state.activeSurveyId, data })
-    });
-    if (res.status === 401) { lockWorkspace(); return; }
-  } else {
-    const rec = {
-      id: editId || ("loc_" + Date.now()),
-      survey_id: state.activeSurveyId,
-      patient_id: data.patient_id,
-      patient_name: data.patient_name,
-      age: data.age,
-      sex: data.box_23,
-      is_duplicate: data.box_16 === "1" ? 1 : 0,
-      dmft: m.dmft, dmft_primary: m.dmftP, max_cpi: m.maxCpi, dai_score: m.dai,
-      data, synced: false
-    };
-    if (editId) {
-      const idx = state.records.findIndex(r => String(r.id) === String(editId));
-      if (idx >= 0) state.records[idx] = rec;
-    } else {
-      state.records.unshift(rec);
-    }
-    localStorage.setItem(getLocalRecordsKey(), JSON.stringify(state.records));
-  }
-
-  showToast(editId ? `Updated Patient #${data.patient_id}` : `Saved Patient #${data.patient_id}!`);
-  await loadRecords();
-  if (resetAfter) resetFormForNext(true);
-}
-
-function resetFormForNext(keepCampMeta = true) {
-  const keep = keepCampMeta ? {
-    country_code: document.getElementById("country_code").value,
-    exam_date: document.getElementById("exam_date").value,
-    box_15: document.getElementById("box_15").value,
-    geo_location: document.getElementById("geo_location").value,
-    box_28: document.getElementById("box_28").value
-  } : {};
-
-  document.getElementById("who1997Form").reset();
-  document.getElementById("editingRecordId").value = "";
-  document.getElementById("editModeLabel").innerHTML = `Mode: <b style="color:var(--primary);">New Patient Entry</b>`;
-
-  document.getElementById("country_code").value = keep.country_code || "0356";
-  document.getElementById("exam_date").value = keep.exam_date || new Date().toISOString().slice(0,10);
-  document.getElementById("box_15").value = keep.box_15 || "1";
-  document.getElementById("geo_location").value = keep.geo_location || "01";
-  document.getElementById("box_28").value = keep.box_28 || "1";
-  document.getElementById("box_24").value = "9";
-  document.getElementById("box_25").value = "9";
-  document.querySelectorAll(".mucosa-loc").forEach(el => el.value = "9");
-
-  presetDentition("adult");
-  suggestNextPatientId();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function updateOfflineBadge() {
-  const unsynced = getAllUnsyncedLocal();
-  const btn = document.getElementById("syncBtn");
-  if (state.online && unsynced.length > 0) {
-    btn.style.display = "inline-flex";
-    document.getElementById("offlineCount").textContent = unsynced.length;
-  } else {
-    btn.style.display = "none";
-  }
-}
-
-async function syncLocalToServer() {
-  if (!state.online) return;
-  const unsynced = getAllUnsyncedLocal();
-  if (!unsynced.length) return;
-  const keysToClear = new Set();
-  for (const item of unsynced) {
-    const res = await fetch(`${state.apiUrl}/api/records`, {
-      method: "POST",
-      headers: apiHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ survey_id: state.activeSurveyId, data: item.record.data })
-    });
-    if (res.status === 401) { lockWorkspace(); return; }
-    keysToClear.add(item.key);
-  }
-  keysToClear.forEach(k => localStorage.removeItem(k));
-  showToast(`Synced ${unsynced.length} offline record(s) to PythonAnywhere!`);
-  await loadRecords();
-}
-
-// ---------------- RECORDS TABLE ----------------
-function renderRecordsTable() {
-  const q = (document.getElementById("searchRecords").value || "").toLowerCase();
-  const tbody = document.getElementById("recordsTbody");
-  const filtered = state.records.filter(r =>
-    String(r.patient_id).toLowerCase().includes(q) || String(r.patient_name || "").toLowerCase().includes(q)
-  );
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:26px;">No patient assessments recorded in this survey yet.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = filtered.map(r => `
-    <tr>
-      <td><b>${r.patient_id}</b></td>
-      <td>${r.patient_name || "—"}</td>
-      <td>${r.age} / ${r.sex === "2" ? "F" : "M"}</td>
-      <td>${r.is_duplicate ? '<span class="box-badge" style="background:rgba(254,243,199,0.9);color:#92400e;">Duplicate</span>' : 'Original'}</td>
-      <td><b>${r.dmft}</b></td>
-      <td>${r.dmft_primary}</td>
-      <td>${r.max_cpi}</td>
-      <td>${r.data?.box_53 ?? "0"}</td>
-      <td>${r.dai_score || "NR"}</td>
-      <td>${r.data?.box_180 === "1" ? '<b style="color:var(--danger);">YES</b>' : 'No'}</td>
-      <td style="white-space:nowrap;">
-        <button class="btn btn-outline btn-sm" onclick="editRecord('${r.id}')">Edit</button>
-        <button class="btn btn-primary btn-sm" onclick="downloadPatientPdf('${r.id}')">PDF</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">Del</button>
-      </td>
-    </tr>`).join("");
-}
-
-function editRecord(id) {
-  const rec = state.records.find(r => String(r.id) === String(id));
-  if (!rec) return;
-  loadFormData(rec.data, rec.id);
-  switchView("formView", document.querySelectorAll(".tab-btn")[0]);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-async function deleteRecord(id) {
-  if (!confirm("Delete this patient record permanently?")) return;
-  if (state.online && !String(id).startsWith("loc_")) {
-    const res = await fetch(`${state.apiUrl}/api/records/${id}`, { method: "DELETE", headers: apiHeaders() });
-    if (res.status === 401) { lockWorkspace(); return; }
-  } else {
-    state.records = state.records.filter(r => String(r.id) !== String(id));
-    localStorage.setItem(getLocalRecordsKey(), JSON.stringify(state.records));
-  }
-  await loadRecords();
-  showToast("Record deleted.");
-}
-
-// ---------------- ANALYTICS ENGINE ----------------
-function computeStudyAnalytics() {
-  const originals = state.records.filter(r => !r.is_duplicate);
-  const duplicates = state.records.length - originals.length;
-  const n = originals.length;
-
-  let D=0, M=0, F=0, dmftSum=0, dmftList=[], permCar=0;
-  let primN=0, dmftPSum=0, primCar=0;
-  const cpiDist = {"0":0,"1":0,"2":0,"3":0,"4":0,"X":0,"9":0};
-  const txCounts = {"P":0,"F":0,"1":0,"2":0,"3":0,"4":0,"5":0,"6":0,"7/8":0};
-  const daiSev = {"Normal (<=25)":0,"Definite (26-30)":0,"Severe (31-35)":0,"Handicapping (>=36)":0};
-  const cfiW = {"0":0,"1":0.5,"2":1,"3":2,"4":3,"5":4};
-  let cfiNum=0, cfiDen=0, referrals=0, daiScores=[];
-
-  const ageBuckets = {
-    "5 yrs": [], "12 yrs": [], "15 yrs": [], "35-44 yrs": [], "65-74 yrs": [], "Other": []
-  };
-
-  originals.forEach(r => {
-    const d = r.data;
-    const m = computeClientMetrics(d);
-    D += m.D; M += m.M; F += m.F; dmftSum += m.dmft;
-    dmftList.push(m.dmft);
-    if (m.dmft > 0) permCar++;
-    if (m.hasPrim) { primN++; dmftPSum += m.dmftP; if (m.dmftP > 0) primCar++; }
-    cpiDist[m.maxCpi] = (cpiDist[m.maxCpi] || 0) + 1;
-
-    const fl = String(d.box_53);
-    if (fl in cfiW) { cfiNum += cfiW[fl]; cfiDen++; }
-    if (d.box_180 === "1") referrals++;
-
-    if (m.dai >= 13) {
-      daiScores.push(m.dai);
-      if (m.dai <= 25) daiSev["Normal (<=25)"]++;
-      else if (m.dai <= 30) daiSev["Definite (26-30)"]++;
-      else if (m.dai <= 35) daiSev["Severe (31-35)"]++;
-      else daiSev["Handicapping (>=36)"]++;
-    }
-
-    Object.values(d.dentition_tx || {}).forEach(v => {
-      const code = String(v).toUpperCase();
-      if (code in txCounts) txCounts[code]++;
-      else if (code === "7" || code === "8") txCounts["7/8"]++;
-    });
-
-    const a = parseInt(d.age || 0, 10);
-    const grp = a===5 ? "5 yrs" : a===12 ? "12 yrs" : a===15 ? "15 yrs" : (a>=35 && a<=44) ? "35-44 yrs" : (a>=65 && a<=74) ? "65-74 yrs" : "Other";
-    ageBuckets[grp].push({ m, d });
-  });
-
-  dmftList.sort((a,b) => b - a);
-  const topN = Math.max(1, Math.round(n / 3));
-  const sic = n ? (dmftList.slice(0, topN).reduce((a,b)=>a+b, 0) / topN).toFixed(2) : "0.00";
-
-  return {
-    n, duplicates,
-    meanD: n ? (D/n).toFixed(2) : "0.00",
-    meanM: n ? (M/n).toFixed(2) : "0.00",
-    meanF: n ? (F/n).toFixed(2) : "0.00",
-    meanDMFT: n ? (dmftSum/n).toFixed(2) : "0.00",
-    permPrev: n ? ((permCar/n)*100).toFixed(1) : "0.0",
-    sic,
-    primN, meanDmftP: primN ? (dmftPSum/primN).toFixed(2) : "0.00",
-    cfi: cfiDen ? (cfiNum/cfiDen).toFixed(2) : "0.00",
-    meanDai: daiScores.length ? (daiScores.reduce((a,b)=>a+b,0)/daiScores.length).toFixed(1) : "0.0",
-    referrals, cpiDist, txCounts, daiSev, ageBuckets
-  };
-}
-
-function renderAnalytics() {
-  const s = computeStudyAnalytics();
-  document.getElementById("analyticsNote").textContent =
-    `Analyzing ${s.n} original examinations (Box 16 = 0). ${s.duplicates} duplicate calibration exam(s) excluded from prevalence per WHO 1997 guidelines.`;
-
-  document.getElementById("analyticsKpis").innerHTML = `
-    <div class="kpi-card"><small>Original Sample (n)</small><h3>${s.n}</h3><p>Duplicates: ${s.duplicates}</p></div>
-    <div class="kpi-card accent"><small>Mean DMFT (Perm)</small><h3>${s.meanDMFT}</h3><p>Prev: ${s.permPrev}% | SiC: ${s.sic}</p></div>
-    <div class="kpi-card"><small>Mean dmft (Primary)</small><h3>${s.meanDmftP}</h3><p>Primary subjects: ${s.primN}</p></div>
-    <div class="kpi-card"><small>Community Fluorosis (CFI)</small><h3>${s.cfi}</h3><p>Dean's Index (Box 53)</p></div>
-    <div class="kpi-card"><small>Mean DAI Score</small><h3>${s.meanDai}</h3><p>Boxes 166–176</p></div>
-    <div class="kpi-card accent"><small>Immediate Referrals</small><h3>${s.referrals}</h3><p>Box 180 = 1</p></div>
-  `;
-
-  drawChart("chartCaries", "bar", ["Decayed (D)", "Missing (M)", "Filled (F)", "Total DMFT"],
-    [+s.meanD, +s.meanM, +s.meanF, +s.meanDMFT], ["#f43f5e", "#64748b", "#0ea5e9", "#0d5c63"]);
-  drawChart("chartCpi", "doughnut", ["0 Healthy","1 Bleeding","2 Calculus","3 Pocket 4-5","4 Pocket 6+","X Excl","9 NR"],
-    Object.values(s.cpiDist), ["#10b981","#f59e0b","#f97316","#ea580c","#e11d48","#94a3b8","#cbd5e1"]);
-  drawChart("chartTx", "bar", ["Prev (P)","Seal (F)","1-Surf","2+Surf","Crown","Veneer","Pulp","Extract","Other"],
-    Object.values(s.txCounts), "#14919b");
-  drawChart("chartDai", "pie", Object.keys(s.daiSev), Object.values(s.daiSev), ["#10b981","#f59e0b","#f97316","#e11d48"]);
-
-  document.getElementById("ageStratTbody").innerHTML = Object.entries(s.ageBuckets).map(([grp, arr]) => {
-    const cnt = arr.length;
-    if (!cnt) return `<tr><td><b>${grp}</b></td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
-    const mDmft = (arr.reduce((a,x)=>a+x.m.dmft,0)/cnt).toFixed(2);
-    const prev  = ((arr.filter(x=>x.m.dmft>0).length/cnt)*100).toFixed(1);
-    const pArr  = arr.filter(x=>x.m.hasPrim);
-    const mDmftP = pArr.length ? (pArr.reduce((a,x)=>a+x.m.dmftP,0)/pArr.length).toFixed(2) : "—";
-    const dArr  = arr.filter(x=>x.m.dai>=13);
-    const mDai  = dArr.length ? (dArr.reduce((a,x)=>a+x.m.dai,0)/dArr.length).toFixed(1) : "—";
-    const cpi2  = ((arr.filter(x=>["2","3","4"].includes(x.m.maxCpi)).length/cnt)*100).toFixed(1);
-    return `<tr><td><b>${grp}</b></td><td>${cnt}</td><td>${mDmft}</td><td>${prev}%</td><td>${mDmftP}</td><td>${mDai}</td><td>${cpi2}%</td></tr>`;
-  }).join("");
-}
-
-function drawChart(id, type, labels, data, colors) {
-  if (state.charts[id]) state.charts[id].destroy();
-  state.charts[id] = new Chart(document.getElementById(id), {
-    type,
-    data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 8 }] },
-    options: { responsive: true, plugins: { legend: { display: type !== "bar", position: "bottom" } } }
-  });
-}
-
-// ---------------- EXPORTS ----------------
-function exportQueryParam() {
-  return state.sessionPin ? `?pin=${encodeURIComponent(state.sessionPin)}` : "";
-}
-
-function flattenClientRow(r) {
-  const d = r.data, m = computeClientMetrics(d);
-  const row = {
-    Boxes_1_4_Country: d.country_code, Boxes_5_10_Date: d.exam_date, Boxes_11_14_ID: d.patient_id,
-    Box_15_Examiner: d.box_15, Box_16_OrigDup: d.box_16, Name: d.patient_name,
-    Boxes_17_20_DOB: d.dob, Boxes_21_22_Age: d.age, Box_23_Sex: d.box_23,
-    Box_24_Ethnic: d.box_24, Box_25_Occ: d.box_25, Boxes_26_27_GeoLoc: d.geo_location,
-    Box_28_LocType: d.box_28, Box_29: d.box_29, Box_30: d.box_30, Box_31_Contra: d.box_31,
-    Box_32_ExtraOral: d.box_32, Box_33_TMJ_Symp: d.box_33, Box_34_TMJ_Click: d.box_34,
-    Box_35_TMJ_Tend: d.box_35, Box_36_TMJ_Mob: d.box_36,
-    Box_37_Muc1: d.box_37, Box_38_Muc2: d.box_38, Box_39_Muc3: d.box_39,
-    Box_40_Loc1: d.box_40, Box_41_Loc2: d.box_41, Box_42_Loc3: d.box_42
-  };
-  DDE_TEETH.forEach((t,i) => row[`Box_${43+i}_DDE_${t}`] = d[`box_${43+i}`]);
-  row["Box_53_Fluorosis"] = d.box_53;
-  SEXTANTS.forEach((s,i) => row[`Box_${54+i}_CPI_${s}`] = d[`box_${54+i}`]);
-  SEXTANTS.forEach((s,i) => row[`Box_${60+i}_LOA_${s}`] = d[`box_${60+i}`]);
-  UPPER_TEETH.forEach((t,i) => row[`Box_${66+i}_Crown_${t}`] = d.dentition_crown?.[t]);
-  UPPER_TEETH.forEach((t,i) => row[`Box_${82+i}_Root_${t}`] = d.dentition_root?.[t]);
-  UPPER_TEETH.forEach((t,i) => row[`Box_${98+i}_Tx_${t}`] = d.dentition_tx?.[t]);
-  LOWER_TEETH.forEach((t,i) => row[`Box_${114+i}_Crown_${t}`] = d.dentition_crown?.[t]);
-  LOWER_TEETH.forEach((t,i) => row[`Box_${130+i}_Root_${t}`] = d.dentition_root?.[t]);
-  LOWER_TEETH.forEach((t,i) => row[`Box_${146+i}_Tx_${t}`] = d.dentition_tx?.[t]);
-  for (let b = 162; b <= 180; b++) row[`Box_${b}`] = d[`box_${b}`];
-  row.Notes = d.notes;
-  row.Calc_DMFT = m.dmft; row.Calc_dmft_Primary = m.dmftP; row.Calc_MaxCPI = m.maxCpi; row.Calc_DAI = m.dai;
-  return row;
-}
-
-function exportExcel() {
-  if (state.online && !String(state.activeSurveyId).startsWith("local_")) {
-    window.open(`${state.apiUrl}/api/surveys/${state.activeSurveyId}/export/excel${exportQueryParam()}`, "_blank");
-    return;
-  }
-  if (!state.records.length) return showToast("No records to export.");
-  const wb = XLSX.utils.book_new();
-  const s = computeStudyAnalytics();
-  const sumSheet = XLSX.utils.json_to_sheet([
-    { Indicator: "Original Subjects Analyzed", Value: s.n },
-    { Indicator: "Mean DMFT (D / M / F)", Value: `${s.meanDMFT} (${s.meanD} / ${s.meanM} / ${s.meanF})` },
-    { Indicator: "Permanent Caries Prevalence (%)", Value: `${s.permPrev}%` },
-    { Indicator: "Significant Caries Index (SiC)", Value: s.sic },
-    { Indicator: "Mean dmft (Primary)", Value: s.meanDmftP },
-    { Indicator: "Community Fluorosis Index (CFI)", Value: s.cfi },
-    { Indicator: "Mean DAI Score", Value: s.meanDai },
-    { Indicator: "Immediate Referrals (Box 180)", Value: s.referrals }
-  ]);
-  const rawSheet = XLSX.utils.json_to_sheet(state.records.map(flattenClientRow));
-  XLSX.utils.book_append_sheet(wb, sumSheet, "Study_Analytics");
-  XLSX.utils.book_append_sheet(wb, rawSheet, "WHO_1997_Boxes_1_180");
-  XLSX.writeFile(wb, `WHO_1997_Survey_Export.xlsx`);
-}
-
-function exportCSV() {
-  if (state.online && !String(state.activeSurveyId).startsWith("local_")) {
-    window.open(`${state.apiUrl}/api/surveys/${state.activeSurveyId}/export/csv${exportQueryParam()}`, "_blank");
-    return;
-  }
-  if (!state.records.length) return showToast("No records to export.");
-  const ws = XLSX.utils.json_to_sheet(state.records.map(flattenClientRow));
-  const csv = XLSX.utils.sheet_to_csv(ws);
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "WHO_1997_SPSS_RawData.csv";
-  a.click();
-}
-
-function exportPDF() {
-  if (state.online && !String(state.activeSurveyId).startsWith("local_")) {
-    window.open(`${state.apiUrl}/api/surveys/${state.activeSurveyId}/export/pdf${exportQueryParam()}`, "_blank");
-    return;
-  }
-  if (!state.records.length) return showToast("No records to export.");
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-  const s = computeStudyAnalytics();
-  doc.setFontSize(15); doc.setTextColor(13, 92, 99);
-  doc.text("WHO Oral Health Survey Report (1997, 4th Edition)", 14, 18);
-  doc.setFontSize(10); doc.setTextColor(60);
-  doc.text(`Original Subjects: ${s.n} | Duplicates Excluded: ${s.duplicates} | Generated: ${new Date().toLocaleDateString()}`, 14, 25);
-
-  doc.autoTable({
-    startY: 32,
-    head: [["Epidemiological Indicator", "Result"]],
-    body: [
-      ["Mean DMFT (D / M / F)", `${s.meanDMFT} (${s.meanD} / ${s.meanM} / ${s.meanF})`],
-      ["Permanent Caries Prevalence", `${s.permPrev}%`],
-      ["Significant Caries Index (SiC)", s.sic],
-      ["Mean dmft (Primary Teeth)", `${s.meanDmftP} (n=${s.primN})`],
-      ["Community Fluorosis Index (CFI)", s.cfi],
-      ["Mean DAI Score", s.meanDai],
-      ["Immediate Referrals (Box 180)", String(s.referrals)]
-    ],
-    headStyles: { fillColor: [13, 92, 99] }
-  });
-  doc.save("WHO_1997_Study_Report.pdf");
-}
-
-function downloadPatientPdf(id) {
-  if (state.online && !String(id).startsWith("loc_")) {
-    window.open(`${state.apiUrl}/api/records/${id}/export/pdf${exportQueryParam()}`, "_blank");
-    return;
-  }
-  const r = state.records.find(x => String(x.id) === String(id));
-  if (!r) return;
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF("landscape");
-  const d = r.data, m = computeClientMetrics(d);
-  doc.setFontSize(14); doc.setTextColor(13, 92, 99);
-  doc.text(`WHO Oral Health Assessment Form (1997) — Patient #${d.patient_id}`, 14, 16);
-  doc.setFontSize(10); doc.setTextColor(40);
-  doc.text(`Name: ${d.patient_name || "N/A"} | Age: ${d.age} | Sex: ${d.box_23==="2"?"Female":"Male"} | DMFT: ${m.dmft} | Max CPI: ${m.maxCpi} | Fluorosis: ${d.box_53} | DAI: ${m.dai}`, 14, 24);
-
-  doc.autoTable({
-    startY: 30,
-    head: [["Upper", ...UPPER_TEETH]],
-    body: [
-      ["Crown", ...UPPER_TEETH.map(t => d.dentition_crown?.[t] || "0")],
-      ["Root",  ...UPPER_TEETH.map(t => d.dentition_root?.[t] || "8")],
-      ["Tx",    ...UPPER_TEETH.map(t => d.dentition_tx?.[t] || "0")]
-    ],
-    headStyles: { fillColor: [13, 92, 99] }
-  });
-  doc.autoTable({
-    startY: doc.lastAutoTable.finalY + 8,
-    head: [["Lower", ...LOWER_TEETH]],
-    body: [
-      ["Crown", ...LOWER_TEETH.map(t => d.dentition_crown?.[t] || "0")],
-      ["Root",  ...LOWER_TEETH.map(t => d.dentition_root?.[t] || "8")],
-      ["Tx",    ...LOWER_TEETH.map(t => d.dentition_tx?.[t] || "0")]
-    ],
-    headStyles: { fillColor: [13, 92, 99] }
-  });
-  doc.save(`WHO_1997_Patient_${d.patient_id}.pdf`);
-}
-
-// ---------------- UI NAVIGATION ----------------
-function switchView(id, btn) {
-  document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  document.getElementById("formBottomBar").style.display = id === "formView" ? "flex" : "none";
-  if (id === "analyticsView") renderAnalytics();
-}
-
-function openRefModal() { document.getElementById("refModal").classList.add("open"); }
-function closeRefModal() { document.getElementById("refModal").classList.remove("open"); }
-
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window._toastT);
-  window._toastT = setTimeout(() => t.classList.remove("show"), 2600);
-}
-
-window.addEventListener("DOMContentLoaded", initUI);
+window.addEventListener("DOMContentLoaded", () => {
+  renderObservanceWidgets();
+  loadPlatformSummary();
+});
 </script>
 </body>
 </html>

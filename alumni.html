@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alumni Network • CiviDent Nexus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(255, 255, 255, 0.94);
+      --primary: #0d5c63;
+      --primary-2: #14919b;
+      --sky: #0284c7;
+      --accent: #d97706;
+      --danger: #e11d48;
+      --text: #0f2936;
+      --muted: #526b7a;
+      --shadow-sm: 0 6px 20px rgba(13, 92, 99, 0.06);
+      --shadow-md: 0 14px 36px rgba(13, 92, 99, 0.1);
+      --radius: 20px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(186, 230, 253, 0.7) 0%, transparent 44%),
+        radial-gradient(circle at 86% 20%, rgba(167, 243, 208, 0.58) 0%, transparent 44%),
+        linear-gradient(155deg, #f6fbfe 0%, #eaf4f8 50%, #f3f9fc 100%);
+      color: var(--text); min-height: 100vh; padding-bottom: 54px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 120;
+      background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid rgba(13, 92, 99, 0.09); padding: 12px 18px;
+      box-shadow: 0 4px 20px rgba(13, 92, 99, 0.05);
+    }
+    .nav-inner { max-width: 1260px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;
+      box-shadow: 0 8px 18px rgba(13, 92, 99, 0.22);
+    }
+    .brand-text h1 { font-size: 1.04rem; font-weight: 800; color: var(--primary); }
+    .brand-text span { font-size: 0.73rem; color: var(--muted); font-weight: 600; display: block; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-link {
+      text-decoration: none; font-size: 0.83rem; font-weight: 700; color: var(--text);
+      padding: 8px 15px; border-radius: 999px; transition: all 0.22s var(--ease);
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.9); color: var(--primary); }
+    .nav-link.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 6px 16px rgba(13,92,99,0.22); }
+
+    .container { max-width: 1260px; margin: 22px auto; padding: 0 16px; }
+    .glass {
+      background: var(--glass-bg); backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.92);
+      border-radius: var(--radius);
+    }
+
+    .hero-banner {
+      padding: 26px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(224,242,254,0.72) 100%);
+      animation: fadeUp 0.5s var(--ease);
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-banner h2 { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .hero-banner p { font-size: 0.86rem; color: var(--muted); max-width: 650px; line-height: 1.55; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-box { padding: 16px 18px; text-align: center; }
+    .stat-box small { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-box strong { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
+
+    .toolbar {
+      padding: 14px 16px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .clean-input {
+      padding: 9px 12px; border-radius: 11px; border: 1px solid rgba(13,92,99,0.16);
+      background: rgba(255,255,255,0.88); color: var(--text); font-size: 0.84rem; font-weight: 600;
+    }
+    .clean-input:focus { outline: none; border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(20,145,155,0.14); }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 16px; font-size: 0.83rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s var(--ease); display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 6px 16px rgba(13,92,99,0.22); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-outline { background: rgba(255,255,255,0.85); color: var(--primary); border: 1px solid rgba(13,92,99,0.2); }
+    .btn-danger { background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.74rem; border-radius: 9px; }
+
+    .alumni-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 16px; }
+    .alum-card {
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
+    }
+    .alum-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .alum-head { display: flex; gap: 13px; align-items: center; margin-bottom: 12px; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 15px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), var(--sky)); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem;
+      box-shadow: 0 8px 16px rgba(13,92,99,0.2);
+    }
+    .alum-head h4 { font-size: 0.98rem; font-weight: 800; color: var(--text); }
+    .alum-head span { font-size: 0.76rem; color: var(--primary-2); font-weight: 700; display: block; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag { font-size: 0.69rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(13,92,99,0.1); color: var(--primary); }
+    .tag.mentor { background: rgba(22,163,74,0.14); color: #15803d; }
+    .alum-details { font-size: 0.8rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+    .alum-foot {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center;
+      border-top: 1px solid rgba(13,92,99,0.09); padding-top: 11px;
+    }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15,41,54,0.38);
+      backdrop-filter: blur(10px); z-index: 250; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: rgba(255,255,255,0.95); border-radius: 22px; max-width: 540px; width: 100%;
+      max-height: 88vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 56px rgba(13,92,99,0.22);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .field label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(13,92,99,0.18); font-size: 0.85rem; }
+    .toast {
+      position: fixed; bottom: 22px; right: 20px; z-index: 300;
+      background: rgba(13,92,99,0.94); color: #fff; padding: 11px 18px; border-radius: 13px;
+      font-size: 0.84rem; font-weight: 700; opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.25s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">CN</div>
+      <div class="brand-text">
+        <h1>CiviDent Nexus</h1>
+        <span>Public Health Dentistry Alumni Network</span>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a class="nav-link" href="index.html">Home Hub</a>
+      <a class="nav-link" href="survey.html">WHO 1997 Survey</a>
+      <a class="nav-link" href="events.html">PHD Events</a>
+      <a class="nav-link active" href="alumni.html">Alumni Network</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="glass hero-banner">
+    <div>
+      <h2>Public Health Dentistry Alumni Network</h2>
+      <p>Connect with MDS Public Health Dentistry alumni, faculty mentors, MPH researchers, and community dental professionals across institutions and batches.</p>
+    </div>
+    <button class="btn btn-primary" onclick="openAlumniModal()">+ Join Alumni Directory</button>
+  </section>
+
+  <section class="stats-row">
+    <div class="glass stat-box"><small>Total Alumni</small><strong id="stTotal">0</strong></div>
+    <div class="glass stat-box"><small>Mentors Available</small><strong id="stMentors">0</strong></div>
+    <div class="glass stat-box"><small>Institutions</small><strong id="stInst">0</strong></div>
+    <div class="glass stat-box"><small>Cities Reached</small><strong id="stCities">0</strong></div>
+  </section>
+
+  <section class="glass toolbar">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <input id="alSearch" class="clean-input" placeholder="Search name, college, batch, city..." oninput="renderAlumni()" style="min-width:230px;" />
+      <select id="alDegree" class="clean-input" onchange="renderAlumni()">
+        <option value="all">All Qualifications</option>
+        <option value="MDS (PHD)">MDS (Public Health Dentistry)</option>
+        <option value="MPH">MPH</option>
+        <option value="PhD">PhD</option>
+        <option value="BDS">BDS</option>
+        <option value="PG Resident">PG Resident</option>
+        <option value="Faculty">Faculty / Professor</option>
+      </select>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;color:var(--primary);cursor:pointer;">
+        <input type="checkbox" id="alMentorOnly" onchange="renderAlumni()" /> Mentors Only
+      </label>
+    </div>
+    <span id="alCount" style="font-size:0.78rem;color:var(--muted);font-weight:700;">0 profiles</span>
+  </section>
+
+  <section class="alumni-grid" id="alumniGrid"></section>
+</main>
+
+<!-- Join Alumni Modal -->
+<div class="modal-backdrop" id="alumniModal" onclick="if(event.target===this) closeAlumniModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="color:var(--primary);font-weight:800;">Register in CiviDent Nexus Alumni</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeAlumniModal()">Close</button>
+    </div>
+    <form onsubmit="event.preventDefault(); submitAlumni();">
+      <div class="form-grid">
+        <div class="field" style="grid-column:1/-1;">
+          <label>Full Name (with Dr. prefix if applicable) *</label>
+          <input id="fName" required placeholder="e.g. Dr. Ananya Kulkarni" />
+        </div>
+        <div class="field">
+          <label>Qualification / Role</label>
+          <select id="fDegree">
+            <option value="MDS (PHD)">MDS (PHD)</option>
+            <option value="MPH">MPH</option>
+            <option value="PhD">PhD</option>
+            <option value="BDS">BDS</option>
+            <option value="PG Resident">PG Resident</option>
+            <option value="Faculty">Faculty</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Batch / Passing Year</label>
+          <input id="fBatch" placeholder="e.g. 2022" maxlength="10" />
+        </div>
+        <div class="field" style="grid-column:1/-1;">
+          <label>Dental College / Institution</label>
+          <input id="fInst" placeholder="e.g. Nair Hospital Dental College, Mumbai" />
+        </div>
+        <div class="field">
+          <label>Current Position / Organization</label>
+          <input id="fRole" placeholder="e.g. Assistant Professor / WHO Consultant" />
+        </div>
+        <div class="field">
+          <label>City / State</label>
+          <input id="fCity" placeholder="e.g. Mumbai, Maharashtra" />
+        </div>
+        <div class="field" style="grid-column:1/-1;">
+          <label>Research / Public Health Focus</label>
+          <input id="fFocus" placeholder="e.g. Epidemiology, Tobacco Cessation, Fluorosis, Health Policy" />
+        </div>
+        <div class="field">
+          <label>Email (Optional)</label>
+          <input id="fEmail" type="email" placeholder="doctor@example.com" />
+        </div>
+        <div class="field">
+          <label>LinkedIn URL (Optional)</label>
+          <input id="fLinkedin" type="url" placeholder="https://linkedin.com/in/..." />
+        </div>
+        <div class="field" style="grid-column:1/-1;">
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--primary);font-size:0.82rem;">
+            <input type="checkbox" id="fMentor" style="width:auto;" /> Open to mentoring students &amp; residents in Public Health Dentistry
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;">Submit Alumni Profile</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_API_URL = "https://DoctorPHD.pythonanywhere.com";
+const API_URL = (localStorage.getItem("who97_api_url") || DEFAULT_API_URL).replace(/\/$/, "");
+let alumniList = [];
+
+function initials(name) {
+  const clean = (name || "CN").replace(/^dr\.?\s+/i, "").trim();
+  const parts = clean.split(/\s+/);
+  return ((parts[0]?.[0] || "C") + (parts[1]?.[0] || parts[0]?.[1] || "N")).toUpperCase();
+}
+
+async function fetchAlumni() {
+  try {
+    const res = await fetch(`${API_URL}/api/alumni`);
+    if (!res.ok) throw new Error();
+    alumniList = await res.json();
+  } catch {
+    alumniList = JSON.parse(localStorage.getItem("cdn_alumni_local") || "[]");
+  }
+  updateStats();
+  renderAlumni();
+}
+
+function updateStats() {
+  document.getElementById("stTotal").textContent = alumniList.length;
+  document.getElementById("stMentors").textContent = alumniList.filter(a => a.mentorship).length;
+  const insts = new Set(alumniList.map(a => (a.institution || "").trim().toLowerCase()).filter(Boolean));
+  const cities = new Set(alumniList.map(a => (a.city || "").trim().toLowerCase()).filter(Boolean));
+  document.getElementById("stInst").textContent = insts.size;
+  document.getElementById("stCities").textContent = cities.size;
+}
+
+function renderAlumni() {
+  const q = (document.getElementById("alSearch").value || "").toLowerCase();
+  const deg = document.getElementById("alDegree").value;
+  const mentorOnly = document.getElementById("alMentorOnly").checked;
+
+  const filtered = alumniList.filter(a => {
+    const hay = `${a.full_name} ${a.institution} ${a.batch_year} ${a.city} ${a.current_role} ${a.focus_area}`.toLowerCase();
+    return hay.includes(q) && (deg === "all" || a.degree === deg) && (!mentorOnly || a.mentorship);
+  });
+
+  document.getElementById("alCount").textContent = `${filtered.length} profile(s)`;
+  const grid = document.getElementById("alumniGrid");
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="glass" style="padding:32px;text-align:center;color:var(--muted);grid-column:1/-1;">No alumni profiles match yet. Click <b>+ Join Alumni Directory</b> to add the first profile!</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(a => `
+    <div class="glass alum-card">
+      <div>
+        <div class="alum-head">
+          <div class="avatar">${initials(a.full_name)}</div>
+          <div>
+            <h4>${a.full_name}</h4>
+            <span>${a.current_role || a.degree}</span>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag">${a.degree || "PHD"}</span>
+          ${a.batch_year ? `<span class="tag">Batch ${a.batch_year}</span>` : ""}
+          ${a.mentorship ? `<span class="tag mentor">Open to Mentor</span>` : ""}
+        </div>
+        <div class="alum-details">
+          ${a.institution ? `<div><b>Institution:</b> ${a.institution}</div>` : ""}
+          ${a.city ? `<div><b>Location:</b> ${a.city}</div>` : ""}
+          ${a.focus_area ? `<div><b>Focus:</b> ${a.focus_area}</div>` : ""}
+        </div>
+      </div>
+      <div class="alum-foot">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${a.email ? `<a class="btn btn-outline btn-sm" href="mailto:${a.email}">Email</a>` : ""}
+          ${a.linkedin ? `<a class="btn btn-primary btn-sm" href="${a.linkedin}" target="_blank" rel="noopener">LinkedIn</a>` : ""}
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeAlumni('${a.id}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openAlumniModal() { document.getElementById("alumniModal").classList.add("open"); }
+function closeAlumniModal() { document.getElementById("alumniModal").classList.remove("open"); }
+
+async function submitAlumni() {
+  const payload = {
+    full_name: document.getElementById("fName").value.trim(),
+    degree: document.getElementById("fDegree").value,
+    batch_year: document.getElementById("fBatch").value.trim(),
+    institution: document.getElementById("fInst").value.trim(),
+    current_role: document.getElementById("fRole").value.trim(),
+    city: document.getElementById("fCity").value.trim(),
+    focus_area: document.getElementById("fFocus").value.trim(),
+    email: document.getElementById("fEmail").value.trim(),
+    linkedin: document.getElementById("fLinkedin").value.trim(),
+    mentorship: document.getElementById("fMentor").checked
+  };
+  try {
+    const res = await fetch(`${API_URL}/api/alumni`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error();
+    showToast("Welcome to CiviDent Nexus Alumni Network!");
+    closeAlumniModal();
+    document.querySelector("#alumniModal form").reset();
+    await fetchAlumni();
+  } catch {
+    alumniList.unshift({ id: "loc_" + Date.now(), ...payload, mentorship: payload.mentorship ? 1 : 0 });
+    localStorage.setItem("cdn_alumni_local", JSON.stringify(alumniList));
+    showToast("Saved locally (offline mode).");
+    closeAlumniModal();
+    updateStats();
+    renderAlumni();
+  }
+}
+
+async function removeAlumni(id) {
+  const pin = sessionStorage.getItem("who97_session_pin") || prompt("Enter Examiner PIN to remove this alumni profile:");
+  if (!pin) return;
+  if (String(id).startsWith("loc_")) {
+    alumniList = alumniList.filter(a => String(a.id) !== String(id));
+    localStorage.setItem("cdn_alumni_local", JSON.stringify(alumniList));
+    updateStats(); renderAlumni();
+    showToast("Profile removed.");
+    return;
+  }
+  const res = await fetch(`${API_URL}/api/alumni/${id}`, {
+    method: "DELETE", headers: { "X-Examiner-Pin": pin }
+  });
+  if (res.status === 401) { showToast("Incorrect Examiner PIN!"); return; }
+  sessionStorage.setItem("who97_session_pin", pin);
+  showToast("Alumni profile removed.");
+  fetchAlumni();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+window.addEventListener("DOMContentLoaded", fetchAlumni);
+</script>
+</body>
+</html>
